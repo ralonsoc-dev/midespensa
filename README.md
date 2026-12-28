@@ -1,0 +1,21 @@
+# MiDespensa
+
+Aplicación web para planificar comidas y gestionar la despensa, las recetas, la compra y el gasto de un hogar.
+
+**Estado:** fase 0. Hay navegación, temas e instalación como PWA; los módulos aún no tienen funcionalidad.
+
+```powershell
+npm ci
+npm start
+```
+
+| Documento | Contenido |
+|---|---|
+| [PRD](docs/01-prd.md) | Alcance, reglas de negocio, criterios de aceptación y decisiones aprobadas |
+| [Arquitectura](docs/02-arquitectura.md) | Capas, carpetas, transacciones, seguridad, pruebas y despliegue |
+| [Modelo de datos](docs/03-modelo-datos.md) | Diagrama entidad-relación, tablas, índices y políticas |
+| [Decisiones técnicas](docs/04-decisiones-tecnicas.md) | Versiones y alternativas valoradas |
+| [Roadmap](docs/05-roadmap.md) | Fases y criterios de salida |
+| [Guía de desarrollo](docs/06-guia-desarrollo.md) | Instalación, configuración, pruebas y despliegue |
+
+

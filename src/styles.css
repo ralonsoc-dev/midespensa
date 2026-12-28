@@ -1,0 +1,69 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  color-scheme: light;
+  --bg: #faf8f3;
+  --surface: #ffffff;
+  --surface-muted: #f1eee5;
+  --text: #26302a;
+  --text-muted: #59645c;
+  --primary: #4f6f57;
+  --primary-hover: #425e49;
+  --on-primary: #ffffff;
+  --primary-soft: #e4ebe2;
+  --border: #e3dfd5;
+  --danger: #a63d2f;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #161a17;
+  --surface: #1f2521;
+  --surface-muted: #28302b;
+  --text: #e8ece6;
+  --text-muted: #a9b3ab;
+  --primary: #a3bfa8;
+  --primary-hover: #b7cfbb;
+  --on-primary: #161a17;
+  --primary-soft: #2c382f;
+  --border: #343c36;
+  --danger: #f0a094;
+}
+
+/* Los componentes usan estos nombres, nunca colores directos. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-border: var(--border);
+  --color-danger: var(--danger);
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

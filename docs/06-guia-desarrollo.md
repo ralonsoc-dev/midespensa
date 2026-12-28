@@ -1,0 +1,86 @@
+# Guía de desarrollo
+
+## Requisitos
+
+| Herramienta | Para qué | Instalación en Windows |
+|---|---|---|
+| Node.js 26 | Todo | `winget install OpenJS.NodeJS.LTS` |
+| Git | Control de versiones | `winget install Git.Git` |
+| Docker Desktop | Base de datos local | [docker.com](https://www.docker.com/products/docker-desktop/), con WSL 2 |
+
+La interfaz se puede desarrollar sin Docker. Solo hace falta para los comandos `db:*`.
+
+## Puesta en marcha
+
+```powershell
+npm ci
+```
+
+```powershell
+npm start
+```
+
+La aplicación queda en `http://localhost:4200`.
+
+### Conectar con Supabase
+
+1. Copia `.env.example` como `.env`.
+2. Rellena la URL y la clave **publicable** (`sb_publishable_…`). En local las muestra `npx supabase status`.
+3. Reinicia `npm start`.
+
+Los scripts generan `src/environments/environment.ts` a partir de esos valores y se detienen si detectan una clave secreta. Ni `.env` ni ese archivo se suben al repositorio.
+
+## Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `npm run lint` | Reglas de código, accesibilidad y límites entre capas |
+| `npm run format` | Formatea el código |
+| `npm test` | Pruebas unitarias |
+| `npm run build` | Compilación de producción |
+| `npm run check:bundle` | Busca claves secretas y mide el tamaño inicial |
+| `npm run e2e` | Pruebas de extremo a extremo sobre la última compilación |
+| `npm run serve:dist` | Sirve la compilación con las cabeceras de producción |
+| `npm run db:start` | Arranca Supabase local |
+| `npm run db:stop` | Lo detiene y conserva los datos |
+| `npm run db:reset` | Recrea la base de datos con todas las migraciones |
+| `npm run db:test` | Pruebas de base de datos |
+
+En local, las pruebas e2e usan Microsoft Edge. En CI se ejecutan en Chromium, Firefox y WebKit.
+
+### Base de datos local
+
+Docker Desktop debe estar abierto. `db:start` arranca solo base de datos, autenticación, API, tiempo real, almacenamiento y correo de prueba (`http://127.0.0.1:54324`). Deja fuera Studio y otros servicios para ahorrar memoria: en un equipo de 8 GB, los contenedores usan unos 700 MB en reposo.
+
+## Migraciones
+
+```powershell
+npx supabase migration new nombre_descriptivo
+```
+
+- Toda tabla nueva necesita RLS, políticas y `GRANT` explícitos. `supabase/tests/00_security.test.sql` falla si falta RLS o si `anon` obtiene permisos.
+- Una migración ya aplicada en staging o producción no se edita.
+
+## Despliegue
+
+`ci.yml` se ejecuta en cada pull request. `deploy.yml` publica `main` en staging; producción se lanza a mano en **Actions → Despliegue → Run workflow**.
+
+### Configuración inicial
+
+1. En Supabase, crea dos proyectos: staging y producción.
+2. En Cloudflare Pages, crea un proyecto de subida directa llamado `midespensa`, con `main` como rama de producción.
+3. En GitHub, abre **Settings → Secrets and variables → Actions** y crea estos valores de repositorio. Los que empiezan por `STAGING_` se repiten con `PRODUCTION_` para producción:
+
+| Nombre | Tipo |
+|---|---|
+| `STAGING_SUPABASE_URL` | Variable |
+| `STAGING_SUPABASE_PUBLISHABLE_KEY` | Variable |
+| `STAGING_SUPABASE_PROJECT_REF` | Variable |
+| `CLOUDFLARE_ACCOUNT_ID` | Variable |
+| `SUPABASE_ACCESS_TOKEN` | Secreto |
+| `STAGING_SUPABASE_DB_PASSWORD` | Secreto |
+| `CLOUDFLARE_API_TOKEN` | Secreto, limitado a editar Pages |
+
+4. Crea la variable `DEPLOY_ENABLED` con valor `true`. Hasta entonces solo se ejecuta la CI.
+
+La clave secreta de Supabase no se usa en ningún paso.
