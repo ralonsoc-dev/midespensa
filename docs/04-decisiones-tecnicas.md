@@ -92,6 +92,8 @@ Los proyectos nuevos también exigen GRANT explícitos para acceder a las tablas
 
 **A tener en cuenta:** sigue teniendo soporte, aunque varias fuentes indican que Cloudflare recomienda Workers con recursos estáticos para proyectos nuevos. Al ser una aplicación estática, migrar afectaría a la configuración de despliegue, no al código.
 
+Wrangler crea ya los proyectos nuevos en Workers. Este se creó en Pages con `wrangler pages project create midespensa --production-branch main --force`; los comandos posteriores no necesitan `--force`.
+
 ## DT-12 · Lectura sin conexión, sin edición
 
 **Decisión:** solo se puede consultar la última lista.

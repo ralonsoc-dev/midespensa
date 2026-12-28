@@ -68,16 +68,15 @@ npx supabase migration new nombre_descriptivo
 ### Configuración inicial
 
 1. En Supabase, crea dos proyectos: staging y producción.
-2. En Cloudflare Pages, crea un proyecto de subida directa llamado `midespensa`, con `main` como rama de producción.
+2. Crea el proyecto de Pages: `npx wrangler@4 pages project create midespensa --production-branch main --force`.
 3. En GitHub, abre **Settings → Secrets and variables → Actions** y crea estos valores de repositorio. Los que empiezan por `STAGING_` se repiten con `PRODUCTION_` para producción:
 
 | Nombre | Tipo |
 |---|---|
 | `STAGING_SUPABASE_URL` | Variable |
 | `STAGING_SUPABASE_PUBLISHABLE_KEY` | Variable |
-| `STAGING_SUPABASE_PROJECT_REF` | Variable |
+| `STAGING_SUPABASE_DB_URL` | Variable: conexión «Session pooler», **sin contraseña** |
 | `CLOUDFLARE_ACCOUNT_ID` | Variable |
-| `SUPABASE_ACCESS_TOKEN` | Secreto |
 | `STAGING_SUPABASE_DB_PASSWORD` | Secreto |
 | `CLOUDFLARE_API_TOKEN` | Secreto, limitado a editar Pages |
 
