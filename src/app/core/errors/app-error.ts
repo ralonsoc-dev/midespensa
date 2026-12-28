@@ -1,0 +1,57 @@
+/** Error con un código estable que la interfaz sabe explicar. */
+export class AppError extends Error {
+  constructor(readonly code: string) {
+    super(code);
+  }
+}
+
+const MESSAGES: Record<string, string> = {
+  network: $localize`No hay conexión con el servidor. Comprueba tu conexión e inténtalo de nuevo.`,
+  invalid_credentials: $localize`El correo o la contraseña no son correctos.`,
+  email_not_confirmed: $localize`Confirma tu correo antes de entrar. Busca el mensaje que te enviamos.`,
+  weak_password: $localize`Esa contraseña es demasiado fácil de adivinar. Elige otra.`,
+  same_password: $localize`La contraseña nueva debe ser distinta de la anterior.`,
+  otp_expired: $localize`El enlace ha caducado o ya se ha usado. Pide uno nuevo.`,
+  over_email_send_rate_limit: $localize`Se han enviado demasiados correos. Espera unos minutos.`,
+  over_request_rate_limit: $localize`Demasiados intentos. Espera unos minutos.`,
+  not_allowed: $localize`No tienes permiso para hacer esto.`,
+  duplicate: $localize`Ya está añadido.`,
+  last_owner: $localize`El hogar se quedaría sin propietario. Nombra antes a otra persona o elimina el hogar.`,
+  member_not_found: $localize`Esa persona ya no forma parte del hogar.`,
+  invitation_invalid: $localize`Esta invitación no es válida o se ha anulado. Pide un enlace nuevo.`,
+  invitation_used: $localize`Esta invitación ya se ha usado. Pide un enlace nuevo.`,
+  invitation_expired: $localize`Esta invitación ha caducado. Pide un enlace nuevo.`,
+  invitation_other_email: $localize`Esta invitación es para otro correo. Entra con la cuenta correspondiente.`,
+};
+
+export function errorMessage(error: unknown): string {
+  const known = error instanceof AppError ? MESSAGES[error.code] : undefined;
+  return known ?? $localize`Algo ha fallado. Inténtalo de nuevo.`;
+}
+
+interface BackendError {
+  code?: string | undefined;
+  message: string;
+  name?: string;
+}
+
+/** Traduce los errores de Supabase Auth y PostgREST a un AppError. */
+export function toAppError(error: BackendError): AppError {
+  if (/fetch|network/i.test(`${error.name ?? ''} ${error.message}`)) return new AppError('network');
+  switch (error.code) {
+    case 'P0001': // raise exception 'codigo'
+      return new AppError(error.message);
+    case '42501':
+      return new AppError('not_allowed');
+    case '23505':
+      return new AppError('duplicate');
+    default:
+      return new AppError(error.code ?? 'unknown');
+  }
+}
+
+/** Devuelve los datos de una respuesta de Supabase o lanza su error. */
+export function unwrap<T>(result: { data: T; error: BackendError | null }): NonNullable<T> {
+  if (result.error) throw toAppError(result.error);
+  return result.data as NonNullable<T>;
+}

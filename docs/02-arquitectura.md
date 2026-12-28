@@ -184,7 +184,7 @@ El calendario muestra las faltas por comida; la lista las suma por producto. As�
 
 ## 6. Seguridad
 
-- **RLS en todas las tablas** del esquema `public`, con políticas basadas en `private.is_household_member()` y `private.is_household_owner()`.
+- **RLS en todas las tablas** del esquema `public`, con políticas basadas en `private.my_household_ids()` y `private.my_owned_household_ids()`, que se evalúan una vez por consulta.
 - **GRANT explícito por tabla y operación.** `anon` no recibe permisos sobre tablas.
 - **Claves foráneas compuestas** `(household_id, id)`, de modo que un registro no pueda apuntar a datos de otro hogar aunque fallara una política.
 - **Funciones `SECURITY DEFINER`** solo donde sea imprescindible: comprueban la pertenencia, fijan `search_path = ''` y revocan la ejecución a `public` y `anon`.

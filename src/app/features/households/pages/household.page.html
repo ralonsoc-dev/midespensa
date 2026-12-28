@@ -1,0 +1,209 @@
+<app-page-header heading="Hogar" i18n-heading>
+  <a appButton variant="secondary" routerLink="/bienvenida" i18n>Crear otro hogar</a>
+</app-page-header>
+
+<div class="flex flex-col gap-6">
+  @if (context.isOwner()) {
+    <app-card>
+      <h2 class="text-lg font-semibold" i18n>Datos del hogar</h2>
+      <form class="mt-4 flex flex-col gap-4" novalidate (submit)="saveSettings($event)">
+        <app-text-field [formField]="settingsForm.name" label="Nombre" i18n-label />
+        <label class="flex flex-col gap-1.5">
+          <span class="font-medium" i18n>Avisar de caducidades con estos días de antelación</span>
+          <input
+            type="number"
+            class="min-h-11 w-28 rounded-xl border border-border bg-surface px-3"
+            [formField]="settingsForm.days"
+          />
+          @if (settingsForm.days().invalid()) {
+            <span class="text-sm text-danger" i18n>Escribe un número entre 0 y 60.</span>
+          }
+        </label>
+        <app-alert [message]="settings.error()" />
+        @if (saved()) {
+          <app-alert kind="success" message="Cambios guardados." i18n-message />
+        }
+        <button appButton class="self-start" type="submit" [disabled]="settings.busy()" i18n>
+          Guardar
+        </button>
+      </form>
+    </app-card>
+  }
+
+  <app-card>
+    <h2 class="text-lg font-semibold" i18n>Personas</h2>
+    @if (peopleError(); as message) {
+      <app-error-state class="mt-4" [message]="message" (retry)="people.reload()" />
+    } @else if (people.hasValue()) {
+      <ul class="mt-2 divide-y divide-border">
+        @for (member of people.value().members; track member.userId) {
+          <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+            <span>
+              {{ member.name }}
+              @if (member.userId === auth.user()?.id) {
+                <span class="text-text-muted" i18n>(tú)</span>
+              }
+              <span class="block text-sm text-text-muted">
+                @if (member.role === 'owner') {
+                  <ng-container i18n>Propietario</ng-container>
+                } @else {
+                  <ng-container i18n>Miembro</ng-container>
+                }
+              </span>
+            </span>
+            @if (context.isOwner()) {
+              <span class="flex flex-wrap gap-2">
+                <button
+                  appButton
+                  variant="secondary"
+                  type="button"
+                  [disabled]="membership.busy()"
+                  [attr.aria-describedby]="'member-' + member.userId"
+                  (click)="toggleRole(member)"
+                >
+                  @if (member.role === 'owner') {
+                    <ng-container i18n>Pasar a miembro</ng-container>
+                  } @else {
+                    <ng-container i18n>Hacer propietario</ng-container>
+                  }
+                </button>
+                @if (member.userId !== auth.user()?.id) {
+                  <button
+                    appButton
+                    variant="danger"
+                    type="button"
+                    [attr.aria-describedby]="'member-' + member.userId"
+                    (click)="askRemove(member, removeDialog)"
+                    i18n
+                  >
+                    Expulsar
+                  </button>
+                }
+                <span class="sr-only" [id]="'member-' + member.userId">{{ member.name }}</span>
+              </span>
+            }
+          </li>
+        }
+      </ul>
+      <app-alert [message]="membership.error()" />
+    } @else {
+      <app-loading-state class="mt-4" [rows]="2" />
+    }
+  </app-card>
+
+  @if (context.isOwner()) {
+    <app-card>
+      <h2 class="text-lg font-semibold" i18n>Invitar</h2>
+      <p class="mt-1 text-text-muted" i18n>
+        Crea un enlace y envíalo tú. Sirve para una persona y caduca a los 7 días.
+      </p>
+      <form class="mt-4 flex flex-col gap-4" novalidate (submit)="invite($event)">
+        <app-text-field
+          [formField]="inviteForm.email"
+          label="Correo (opcional)"
+          i18n-label
+          hint="Si lo indicas, solo podrá usar el enlace quien tenga ese correo."
+          i18n-hint
+          type="email"
+        />
+        <app-alert [message]="inviting.error()" />
+        <button appButton class="self-start" type="submit" [disabled]="inviting.busy()" i18n>
+          Crear enlace
+        </button>
+      </form>
+      @if (inviteLink(); as link) {
+        <div class="mt-4 rounded-xl bg-primary-soft p-4" role="status">
+          <p class="font-medium" i18n>Enlace creado. Cópialo ahora: no se volverá a mostrar.</p>
+          <p class="mt-2 text-sm break-all" data-testid="invite-link">{{ link }}</p>
+          <button appButton class="mt-3" variant="secondary" type="button" (click)="copyLink(link)">
+            @if (copied()) {
+              <ng-container i18n>Copiado</ng-container>
+            } @else {
+              <ng-container i18n>Copiar enlace</ng-container>
+            }
+          </button>
+        </div>
+      }
+      @if (people.hasValue() && people.value().invitations.length) {
+        <h3 class="mt-6 font-medium" i18n>Invitaciones pendientes</h3>
+        <ul class="divide-y divide-border">
+          @for (invitation of people.value().invitations; track invitation.id) {
+            <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+              <span>
+                @if (invitation.email) {
+                  {{ invitation.email }}
+                } @else {
+                  <ng-container i18n>Cualquiera con el enlace</ng-container>
+                }
+                <span class="block text-sm text-text-muted" i18n
+                  >Caduca el {{ invitation.expiresAt | date: "d 'de' MMMM" }}</span
+                >
+              </span>
+              <button
+                appButton
+                variant="secondary"
+                type="button"
+                [disabled]="inviting.busy()"
+                (click)="revoke(invitation.id)"
+                i18n
+              >
+                Anular
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </app-card>
+  }
+
+  <app-card>
+    <h2 class="text-lg font-semibold" i18n>Salir del hogar</h2>
+    <div class="mt-4 flex flex-wrap gap-3">
+      <button appButton variant="danger" type="button" (click)="leaveDialog.open()" i18n>
+        Abandonar hogar
+      </button>
+      @if (context.isOwner()) {
+        <button appButton variant="danger" type="button" (click)="deleteDialog.open()" i18n>
+          Eliminar hogar
+        </button>
+      }
+    </div>
+  </app-card>
+</div>
+
+<app-confirm-dialog
+  #removeDialog
+  heading="Expulsar del hogar"
+  i18n-heading
+  [message]="removing()?.name ?? ''"
+  confirmLabel="Expulsar"
+  i18n-confirmLabel
+  [busy]="removal.busy()"
+  [error]="removal.error()"
+  (confirmed)="remove(removeDialog)"
+/>
+<app-confirm-dialog
+  #leaveDialog
+  heading="Abandonar hogar"
+  i18n-heading
+  message="Dejarás de ver sus datos y se borrarán tus preferencias en este hogar. Para volver necesitarás otra invitación."
+  i18n-message
+  confirmLabel="Abandonar"
+  i18n-confirmLabel
+  [busy]="leaving.busy()"
+  [error]="leaving.error()"
+  (confirmed)="exit('leave', leaveDialog)"
+/>
+<app-confirm-dialog
+  #deleteDialog
+  heading="Eliminar hogar"
+  i18n-heading
+  message="Se borrarán todos sus datos para todas las personas. No se puede deshacer."
+  i18n-message
+  confirmLabel="Eliminar"
+  i18n-confirmLabel
+  [requiredText]="context.active()?.name ?? ''"
+  [busy]="leaving.busy()"
+  [error]="leaving.error()"
+  (confirmed)="exit('delete', deleteDialog)"
+/>

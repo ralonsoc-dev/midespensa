@@ -27,7 +27,17 @@ const restrict = (...patterns) => ({
 });
 
 export default defineConfig(
-  { ignores: ['dist/', '.angular/', 'coverage/', 'playwright-report/', 'test-results/'] },
+  {
+    ignores: [
+      'dist/',
+      '.angular/',
+      'coverage/',
+      'playwright-report/',
+      'test-results/',
+      'supabase/templates/',
+      'src/app/core/supabase/database.types.ts',
+    ],
+  },
   {
     files: ['**/*.ts'],
     extends: [
@@ -55,7 +65,10 @@ export default defineConfig(
   },
   { files: ['src/app/*.ts'], rules: restrict(noDeepFeature, noSupabase) },
   { files: ['src/app/{core,shared}/**/*.ts'], rules: restrict(noFeatures, noSupabase) },
-  { files: ['src/app/core/supabase/**/*.ts'], rules: restrict(noFeatures) },
+  {
+    files: ['src/app/core/supabase/**/*.ts', 'src/app/core/*/data/**/*.ts'],
+    rules: restrict(noFeatures),
+  },
   {
     files: ['src/app/features/**/*.ts'],
     rules: restrict(noDeepFeature, noEscape, noSupabase),

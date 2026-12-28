@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { Shell } from '@core/layout/shell';
+import { RouterOutlet } from '@angular/router';
 import { ThemeService } from '@core/theme/theme.service';
 
 @Component({
   selector: 'app-root',
-  imports: [Shell],
-  template: '<app-shell />',
+  imports: [RouterOutlet],
+  template: '<router-outlet />',
 })
 export class App {
   constructor() {

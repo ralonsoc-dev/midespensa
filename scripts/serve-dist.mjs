@@ -19,7 +19,11 @@ const headers = Object.fromEntries(
     .split(/\r?\n/)
     .filter((line) => /^\s+\S+:/.test(line))
     .map((line) => line.trim().split(/:\s*(.*)/s))
-    .map(([name, value]) => [name, value]),
+    // Las pruebas usan el Supabase local, que la política publicada no permite.
+    .map(([name, value]) => [
+      name,
+      value.replace(/connect-src [^;]*/, '$& http://127.0.0.1:54321 ws://127.0.0.1:54321'),
+    ]),
 );
 
 createServer((request, response) => {

@@ -17,7 +17,9 @@
     "db:start": "supabase start --exclude studio,postgres-meta,imgproxy,edge-runtime,logflare,vector,supavisor",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
-    "db:test": "supabase test db"
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types typescript --local > src/app/core/supabase/database.types.ts",
+    "env:local": "node scripts/local-env.mjs"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
