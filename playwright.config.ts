@@ -6,6 +6,10 @@ const remoteUrl = process.env['E2E_BASE_URL'];
 
 export default defineConfig({
   testDir: 'e2e',
+  // En una web publicada no se crean cuentas ni datos: solo se prueban las páginas públicas.
+  ...(remoteUrl
+    ? { testMatch: 'public.spec.ts' }
+    : { globalSetup: './e2e/support/global-setup.ts' }),
   fullyParallel: true,
   forbidOnly: ci,
   retries: ci ? 1 : 0,
@@ -17,7 +21,7 @@ export default defineConfig({
     : {
         command: 'npm run serve:dist',
         url: 'http://localhost:4300',
-        reuseExistingServer: !ci,
+        reuseExistingServer: false,
       },
   // En local se usa Edge, ya incluido en Windows, para no descargar navegadores.
   projects: ci

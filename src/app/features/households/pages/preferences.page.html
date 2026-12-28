@@ -1,0 +1,88 @@
+<app-page-header heading="Preferencias alimentarias" i18n-heading />
+<p class="mb-6 text-text-muted" i18n>
+  Son opcionales y solo las ven las personas de {{ context.active()?.name }}. Puedes borrarlas
+  cuando quieras.
+</p>
+
+@if (loadError(); as message) {
+  <app-error-state [message]="message" (retry)="data.reload()" />
+} @else if (data.hasValue()) {
+  <div class="flex flex-col gap-6">
+    <app-alert [message]="action.error()" />
+
+    @for (group of allergenGroups; track group.kind) {
+      <app-card>
+        <fieldset>
+          <legend class="mb-3 text-lg font-semibold">{{ group.label }}</legend>
+          <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            @for (allergen of allergens; track allergen.code) {
+              <label
+                class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border px-3 has-checked:border-primary has-checked:bg-primary-soft"
+              >
+                <input
+                  #box
+                  type="checkbox"
+                  class="size-4 accent-primary"
+                  [checked]="!!find(group.kind, allergen.code)"
+                  (change)="toggle(group.kind, allergen.code, box)"
+                />
+                {{ allergen.label }}
+              </label>
+            }
+          </div>
+        </fieldset>
+      </app-card>
+    }
+
+    @for (group of textGroups; track group.kind) {
+      <app-card>
+        <h2 class="text-lg font-semibold">{{ group.label }}</h2>
+        <ul class="mt-2 divide-y divide-border">
+          @for (preference of ofKind(group.kind); track preference.id) {
+            <li class="flex items-center justify-between gap-3 py-2">
+              {{ preference.value }}
+              <button
+                appButton
+                variant="secondary"
+                type="button"
+                [disabled]="action.busy()"
+                (click)="remove(preference)"
+              >
+                <ng-container i18n>Quitar</ng-container>
+                <span class="sr-only">{{ preference.value }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+        <form class="mt-3 flex flex-wrap items-end gap-3" (submit)="add($event, group.kind, field)">
+          <label class="flex min-w-0 flex-1 flex-col gap-1.5">
+            <span class="font-medium">{{ group.add }}</span>
+            <input
+              #field
+              maxlength="60"
+              autocomplete="off"
+              class="min-h-11 w-full rounded-xl border border-border bg-surface px-3"
+            />
+          </label>
+          <button appButton type="submit" [disabled]="action.busy()" i18n>Añadir</button>
+        </form>
+      </app-card>
+    }
+
+    @if (others().length) {
+      <app-card>
+        <h2 class="text-lg font-semibold" i18n>Del resto del hogar</h2>
+        @for (person of others(); track $index) {
+          <h3 class="mt-3 font-medium">{{ person.name }}</h3>
+          <ul class="text-text-muted">
+            @for (line of person.summary; track $index) {
+              <li>{{ line }}</li>
+            }
+          </ul>
+        }
+      </app-card>
+    }
+  </div>
+} @else {
+  <app-loading-state />
+}

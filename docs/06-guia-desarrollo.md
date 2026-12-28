@@ -45,8 +45,10 @@ Los scripts generan `src/environments/environment.ts` a partir de esos valores y
 | `npm run db:stop` | Lo detiene y conserva los datos |
 | `npm run db:reset` | Recrea la base de datos con todas las migraciones |
 | `npm run db:test` | Pruebas de base de datos |
+| `npm run db:types` | Regenera los tipos de TypeScript tras cambiar el esquema |
+| `npm run env:local` | Escribe en `.env` los valores del Supabase local (sustituye los que haya) |
 
-En local, las pruebas e2e usan Microsoft Edge. En CI se ejecutan en Chromium, Firefox y WebKit. Para probar staging:
+Las pruebas e2e necesitan el Supabase local en marcha y una compilación que apunte a él: `db:start`, `env:local`, `build` y `e2e`. Crean cuentas `e2e-…@example.com` que desaparecen con `db:reset`. En local usan Microsoft Edge; en CI, Chromium, Firefox y WebKit. Contra staging solo se prueban las páginas públicas:
 
 ```powershell
 $env:E2E_BASE_URL='https://staging.midespensa-8je.pages.dev'; npm run e2e; Remove-Item Env:E2E_BASE_URL

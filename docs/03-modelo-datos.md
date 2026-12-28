@@ -194,11 +194,11 @@ erDiagram
 
 | Tabla | Campos propios | Restricciones |
 |---|---|---|
-| `profiles` | `id` (= `auth.users.id`), `display_name`, `avatar_path`, `last_household_id` | Se crea con un trigger al registrarse |
+| `profiles` | `id` (= `auth.users.id`), `display_name`, `last_household_id` | Se crea con un trigger al registrarse |
 | `households` | `name`, `timezone`, `expiry_warning_days` | Nombre no vacío; días entre 0 y 60 |
 | `household_members` | `user_id`, `role` (`owner`, `member`) | PK `(household_id, user_id)`; al menos un propietario |
 | `household_invitations` | `token_hash`, `email` opcional, `expires_at`, `accepted_at`, `accepted_by`, `revoked_at`, `created_by` | `token_hash` único |
-| `user_food_preferences` | `user_id`, `kind` (`allergy`, `intolerance`, `diet`, `dislike`), `allergen_code`, `product_id`, `value` | Al menos uno de los tres últimos; se borra al salir del hogar |
+| `user_food_preferences` | `user_id`, `kind` (`allergy`, `intolerance`, `diet`, `dislike`), `allergen_code`, `value`; `product_id` se añade con el catálogo (fase 2) | Exactamente uno de los que describen el contenido; se borra al salir del hogar |
 
 ### Catálogo e inventario
 
