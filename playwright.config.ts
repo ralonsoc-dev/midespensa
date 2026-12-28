@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const ci = !!process.env['CI'];
+// Para probar una web ya publicada, como staging.
+const remoteUrl = process.env['E2E_BASE_URL'];
 
 export default defineConfig({
   testDir: 'e2e',
@@ -9,12 +11,14 @@ export default defineConfig({
   retries: ci ? 1 : 0,
   workers: 2,
   reporter: ci ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: 'http://localhost:4300', trace: 'on-first-retry', locale: 'es-ES' },
-  webServer: {
-    command: 'npm run serve:dist',
-    url: 'http://localhost:4300',
-    reuseExistingServer: !ci,
-  },
+  use: { baseURL: remoteUrl ?? 'http://localhost:4300', trace: 'on-first-retry', locale: 'es-ES' },
+  webServer: remoteUrl
+    ? undefined
+    : {
+        command: 'npm run serve:dist',
+        url: 'http://localhost:4300',
+        reuseExistingServer: !ci,
+      },
   // En local se usa Edge, ya incluido en Windows, para no descargar navegadores.
   projects: ci
     ? [

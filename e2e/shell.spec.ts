@@ -74,10 +74,20 @@ test('la aplicación abre sin conexión tras la primera visita', async ({
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
-  await page.reload();
+  // Angular precarga tras unos 5 s sin peticiones. Se consulta solo la caché para no reiniciar esa espera.
+  const manifest = await (await page.request.get('/ngsw.json')).json();
+  const urls: string[] = manifest.assetGroups[0].urls;
+  expect(urls).toContain('/index.html');
   await expect
-    .poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null))
-    .toBe(true);
+    .poll(
+      () =>
+        page.evaluate(async (all) => {
+          const cached = await Promise.all(all.map((url) => caches.match(url)));
+          return cached.filter(Boolean).length;
+        }, urls),
+      { timeout: 20_000 },
+    )
+    .toBe(urls.length);
   await context.setOffline(true);
   await page.goto('/despensa');
   await expect(page.getByRole('heading', { level: 1, name: 'Despensa' })).toBeVisible();

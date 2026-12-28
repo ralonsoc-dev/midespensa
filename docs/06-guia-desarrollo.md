@@ -46,7 +46,11 @@ Los scripts generan `src/environments/environment.ts` a partir de esos valores y
 | `npm run db:reset` | Recrea la base de datos con todas las migraciones |
 | `npm run db:test` | Pruebas de base de datos |
 
-En local, las pruebas e2e usan Microsoft Edge. En CI se ejecutan en Chromium, Firefox y WebKit.
+En local, las pruebas e2e usan Microsoft Edge. En CI se ejecutan en Chromium, Firefox y WebKit. Para probar staging:
+
+```powershell
+$env:E2E_BASE_URL='https://staging.midespensa-8je.pages.dev'; npm run e2e; Remove-Item Env:E2E_BASE_URL
+```
 
 ### Base de datos local
 
