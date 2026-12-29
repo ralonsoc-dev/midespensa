@@ -63,9 +63,9 @@ El ciclo completo funciona al terminar la **fase 5**. Es el momento de usar la a
 
 ## Fase 5 · Lista de la compra
 
-- Listas manuales y automáticas, agrupación y tiempo real. **Hecho.** Falta anotar cantidad, precio y caducidad reales (RF-605), que llegará con la confirmación de compra.
-- Confirmación de compra e historial básico de compras.
-- Consulta sin conexión.
+- Listas manuales y automáticas, agrupación y tiempo real. **Hecho.**
+- Datos reales de cada línea, confirmación de compra e historial básico de compras. **Hecho.**
+- Consulta sin conexión de la última lista abierta. **Hecho.**
 
 **Salida:** RN-12, RN-13 y RN-17 a RN-25 probadas. Pasa el recorrido completo de receta a inventario.
 
@@ -73,7 +73,7 @@ El ciclo completo funciona al terminar la **fase 5**. Es el momento de usar la a
 
 ## Fase 6 · Economía
 
-- Presupuesto, gasto, precios, gráficas, desperdicio y corrección de compras.
+- Presupuesto, gasto, precios, gráficas, desperdicio, corrección de compras y registro de una compra sin lista (RF-702).
 
 **Salida:** los totales coinciden con las compras de origen en un juego de datos conocido.
 

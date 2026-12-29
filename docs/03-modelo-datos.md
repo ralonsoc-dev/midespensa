@@ -39,7 +39,7 @@ erDiagram
   purchases ||--|{ purchase_items : "incluye"
   products |o--o{ purchase_items : "se compra en"
   shopping_list_items |o--o| purchase_items : "se convierte en"
-  purchase_items |o--o| inventory_lots : "genera"
+  purchase_items |o--o| inventory_movements : "genera"
 
   profiles {
     uuid id PK
@@ -93,7 +93,6 @@ erDiagram
     uuid id PK
     uuid product_id FK
     uuid location_id FK
-    uuid purchase_item_id FK
     numeric quantity
     date expires_on
   }
@@ -202,14 +201,14 @@ erDiagram
 | `product_categories` | `name`, `sort_order`, `archived_at` | Nombre único entre las activas del hogar, sin distinguir mayúsculas |
 | `storage_locations` | `name`, `kind` (`pantry`, `fridge`, `freezer`, `other`), `sort_order`, `archived_at` | Nombre único entre las activas del hogar |
 | `products` | `name`, `category_id`, `base_unit_code`, `display_unit_code`, `min_stock`, `tracks_inventory`, `unit_weight_g`, `density_g_per_ml`, `allergens`, `default_location_id`, `default_shelf_life_days`, `archived_at` | Nombre único entre los activos; `min_stock >= 0`; la unidad base no cambia si hay historial o recetas |
-| `inventory_lots` | `product_id`, `location_id`, `quantity`, `expires_on`, `unit_cost`, `purchase_item_id` | `quantity >= 0`; `purchase_item_id` único |
+| `inventory_lots` | `product_id`, `location_id`, `quantity`, `expires_on`, `unit_cost` | `quantity >= 0` |
 | `inventory_movements` | `product_id`, `lot_id`, `type` (`entry`, `consumption`, `adjustment`, `waste`), `quantity_delta`, `unit_cost`, `reason`, `meal_plan_entry_id`, `purchase_item_id`, `reverses_movement_id`, `created_by` | Delta distinto de 0 y con signo coherente con el tipo; `reverses_movement_id` único |
 
 `unit_weight_g` y `density_g_per_ml` son las equivalencias de RN-09.
 
 Los 14 alérgenos de declaración obligatoria en la UE se guardan como códigos en `allergens`.
 
-`purchase_item_id` se añadirá con la compra (fase 5), que es quien lo usa. `meal_plan_entry_id` queda vacío si la comida se quita del menú después de deshacerla.
+`purchase_item_id` enlaza la entrada con la línea de compra que la originó. `meal_plan_entry_id` queda vacío si la comida se quita del menú después de deshacerla.
 
 En el desperdicio, `reason` es un código: `expired`, `spoiled`, `not_liked` u `other`. En el resto es texto libre y opcional.
 
@@ -234,14 +233,16 @@ La semana no se guarda: se calcula a partir de la fecha (DT-17).
 | Tabla | Campos propios | Restricciones |
 |---|---|---|
 | `shopping_lists` | `name`, `status` (`active`, `archived`), `period_from`, `period_to`, `include_optional`, `include_min_stock`, `generated_at`, `created_by` | Ambas fechas o ninguna; `period_from <= period_to` |
-| `shopping_list_items` | `product_id`, `description`, `source` (`manual`, `auto`), `needed_quantity`, `unit_code`, `needed_for` (jsonb), `is_checked`, `checked_by`, `checked_at`, `actual_quantity`, `actual_unit_code`, `actual_price`, `expires_on`, `purchased_at` | Producto o descripción; una línea automática sin marcar por producto y lista; no se edita tras comprarse |
+| `shopping_list_items` | `product_id`, `description`, `source` (`manual`, `auto`), `needed_quantity`, `unit_code`, `needed_for` (jsonb), `is_checked`, `checked_by`, `checked_at`, `actual_quantity`, `actual_unit_code`, `actual_price`, `expires_on`, `purchased_at` | Producto o descripción; una línea automática sin marcar por producto y lista; cantidad y unidad reales, ambas o ninguna; no se edita ni se borra tras comprarse |
 | `purchases` | `shopping_list_id`, `store_name`, `purchased_on`, `total_amount`, `created_by` | Importe ≥ 0 |
 | `purchase_items` | `purchase_id`, `product_id`, `description`, `category_id`, `shopping_list_item_id`, `quantity`, `unit_code`, `base_quantity`, `line_total` | `shopping_list_item_id` único; cantidades > 0; importe ≥ 0 |
 | `budgets` | `month`, `amount` | Único por hogar y mes; día 1; importe ≥ 0 |
 
 - `needed_for` guarda fecha, franja y título de las comidas que originan la línea, y se rehace al regenerar. Todo nulo significa reponer el mínimo.
 - Al regenerar, lo automático ya marcado se conserva y se resta: si hace falta más, se añade otra línea con la diferencia. Lo añadido a mano no se resta, porque puede ser para otra cosa.
-- El estado `completed` y los campos `actual_*`, `expires_on` y `purchased_at` se añadirán con la confirmación de compra, que es quien los usa.
+- `actual_price` y `line_total` son de la línea entera, no de cada unidad.
+- Al comprar lo último que quedaba pendiente, la lista se archiva sola. Una lista con compras no se puede eliminar.
+- En `purchase_items` hay producto o descripción, nunca ambos. El texto libre y los productos sin control de existencias se registran en la compra, pero no crean lote.
 - `category_id` se copia en la compra para que recategorizar un producto no altere las estadísticas pasadas.
 - `line_total` puede ser nulo si no se conoce el precio.
 - El historial de precios es `line_total / base_quantity`; no necesita tabla propia.

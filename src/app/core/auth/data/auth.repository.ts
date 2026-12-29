@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { toAppError, unwrap } from '@core/errors/app-error';
-import { SUPABASE } from '@core/supabase/supabase.client';
+import { STORED_USER_ID, SUPABASE } from '@core/supabase/supabase.client';
 
 export interface AuthUser {
   id: string;
@@ -17,6 +17,9 @@ export class AuthRepository {
       listener(session ? { id: session.user.id, email: session.user.email ?? '' } : null),
     );
   }
+
+  /** De quién es la sesión guardada, aunque haya caducado. */
+  readonly storedUserId = inject(STORED_USER_ID);
 
   async signIn(email: string, password: string): Promise<void> {
     check(await this.supabase.auth.signInWithPassword({ email, password }));

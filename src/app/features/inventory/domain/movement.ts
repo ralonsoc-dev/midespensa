@@ -13,6 +13,8 @@ export interface Movement {
   reason: string | null;
   /** La comida que lo gastó, si sigue en el menú. */
   meal: string | null;
+  /** La compra por la que entró. */
+  purchase: { id: string; store: string | null } | null;
   /** Deshace otro movimiento. */
   reversal: boolean;
   /** null si la persona ya no está en el hogar. */
@@ -47,12 +49,16 @@ export function reasonLabel({
   type,
   reason,
   meal,
+  purchase,
   reversal,
-}: Pick<Movement, 'type' | 'reason' | 'meal' | 'reversal'>): string {
+}: Pick<Movement, 'type' | 'reason' | 'meal' | 'purchase' | 'reversal'>): string {
   if (reversal) {
     return meal ? $localize`Deshecho: ${meal}` : $localize`Preparación deshecha`;
   }
   if (meal) return meal;
+  if (purchase) {
+    return purchase.store ? $localize`Compra en ${purchase.store}` : $localize`Compra`;
+  }
   const known = type === 'waste' ? WASTE_REASONS.find((r) => r.value === reason) : undefined;
   return known?.label ?? reason ?? '';
 }

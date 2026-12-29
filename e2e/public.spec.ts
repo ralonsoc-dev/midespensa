@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { collectErrors, expectAccessible } from './support/quality';
+import { appCached } from './support/offline';
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`las páginas públicas son accesibles y no dan errores (${colorScheme})`, async ({
@@ -44,23 +45,7 @@ test('la aplicación abre sin conexión tras la primera visita', async ({
 }) => {
   test.skip(browserName !== 'chromium', 'Playwright solo admite service workers en Chromium.');
   await page.goto('/acceso');
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-  });
-  // Angular precarga tras unos 5 s sin peticiones. Se consulta solo la caché para no reiniciar esa espera.
-  const manifest = await (await page.request.get('/ngsw.json')).json();
-  const urls: string[] = manifest.assetGroups[0].urls;
-  expect(urls).toContain('/index.html');
-  await expect
-    .poll(
-      () =>
-        page.evaluate(async (all) => {
-          const cached = await Promise.all(all.map((url) => caches.match(url)));
-          return cached.filter(Boolean).length;
-        }, urls),
-      { timeout: 20_000 },
-    )
-    .toBe(urls.length);
+  await appCached(page);
   await context.setOffline(true);
   await page.goto('/recuperar');
   await expect(page.getByRole('heading', { level: 1, name: 'Recuperar el acceso' })).toBeVisible();

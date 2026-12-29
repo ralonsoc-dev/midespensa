@@ -81,7 +81,16 @@ const dateTime = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeSty
                 <p class="text-sm text-text-muted">
                   {{ typeLabel(movement.type) }}
                   @if (reason(movement); as text) {
-                    · {{ text }}
+                    ·
+                    @if (movement.purchase; as purchase) {
+                      <a
+                        class="underline underline-offset-4"
+                        [routerLink]="['/compra/compras', purchase.id]"
+                        >{{ text }}</a
+                      >
+                    } @else {
+                      {{ text }}
+                    }
                   }
                 </p>
                 <p class="text-sm text-text-muted">

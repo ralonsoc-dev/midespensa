@@ -10,6 +10,11 @@ const item = (over: Partial<ShoppingItem>): ShoppingItem => ({
   auto: false,
   origins: [],
   checked: false,
+  purchased: false,
+  actualQuantity: null,
+  actualUnit: null,
+  price: null,
+  expiresOn: null,
   ...over,
 });
 const product = (id: string, categoryId: string | null, displayUnit = 'g') =>
@@ -66,6 +71,24 @@ it('RF-602: muestra la cantidad en la unidad del producto y de dónde sale', () 
     ['2 kg', ''],
     ['', ''],
   ]);
+});
+
+it('RF-605: lo anotado al comprar sustituye a lo que hacía falta', () => {
+  const [group] = groupItems(
+    [
+      item({
+        description: 'pan',
+        quantity: 1,
+        unit: 'unit',
+        actualQuantity: 2,
+        actualUnit: 'unit',
+        price: 1.5,
+      }),
+    ],
+    [],
+    [],
+  );
+  expect(group?.items[0]?.amount.replace(/\s/g, ' ')).toBe('2 ud. · 1,50 €');
 });
 
 it('propone el último periodo solo si sigue vigente', () => {

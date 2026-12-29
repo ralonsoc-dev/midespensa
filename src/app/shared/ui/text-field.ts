@@ -15,12 +15,20 @@ let nextId = 0;
       [value]="value()"
       [disabled]="disabled()"
       [attr.autocomplete]="autocomplete()"
+      [attr.list]="suggestions().length ? id + '-list' : null"
       [attr.aria-required]="required() || null"
       [attr.aria-invalid]="message() ? true : null"
       [attr.aria-describedby]="message() ? id + '-error' : hint() ? id + '-hint' : null"
       (input)="value.set(control.value)"
       (blur)="touch.emit()"
     />
+    @if (suggestions().length) {
+      <datalist [id]="id + '-list'">
+        @for (suggestion of suggestions(); track suggestion) {
+          <option [value]="suggestion"></option>
+        }
+      </datalist>
+    }
     @if (message(); as text) {
       <p class="text-sm text-danger" [id]="id + '-error'">{{ text }}</p>
     } @else if (hint()) {
@@ -34,6 +42,7 @@ export class TextField implements FormValueControl<string> {
   readonly type = input<'text' | 'email' | 'password' | 'date'>('text');
   readonly autocomplete = input('off');
   readonly hint = input('');
+  readonly suggestions = input<readonly string[]>([]);
 
   // Los enlaza la directiva formField.
   readonly value = model('');

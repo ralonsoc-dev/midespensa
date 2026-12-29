@@ -13,6 +13,7 @@ import { Action } from '@core/errors/action';
 import { errorMessage } from '@core/errors/app-error';
 import { HouseholdContext } from '@core/household/household-context';
 import { liveResource } from '@core/household/live-resource';
+import { OfflineLink } from '@core/offline/offline-link';
 import { formatShortDay, todayIn } from '@shared/domain/dates';
 import { Button } from '@shared/ui/button';
 import { Dialog } from '@shared/ui/dialog';
@@ -36,12 +37,14 @@ import { ListForm } from '../ui/list-form';
     GenerateForm,
     ListForm,
     LoadingState,
+    OfflineLink,
     PageHeader,
     RouterLink,
   ],
   template: `
     <app-page-header heading="Lista de la compra" i18n-heading>
       <div class="flex flex-wrap gap-3">
+        <a appButton variant="secondary" routerLink="compras" i18n>Compras hechas</a>
         <button appButton variant="secondary" type="button" (click)="open('manual')" i18n>
           Lista en blanco
         </button>
@@ -51,6 +54,7 @@ import { ListForm } from '../ui/list-form';
 
     @if (loadError(); as message) {
       <app-error-state [message]="message" (retry)="data.reload()" />
+      <app-offline-link class="mt-4 block text-center text-primary" />
     } @else if (!data.hasValue()) {
       <app-loading-state />
     } @else if (!data.value().length) {

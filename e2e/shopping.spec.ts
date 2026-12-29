@@ -88,7 +88,7 @@ test('RF-602 y RN-19: crear la lista desde el menú, completarla y actualizarla'
   await expect(page.getByRole('heading', { name: 'Sin categoría' })).toBeVisible();
   await page.getByRole('button', { name: 'Cambiar Leche' }).click();
   await dialog.getByLabel('Cantidad (si quieres)').fill('2');
-  await dialog.getByLabel('Unidad').selectOption({ label: 'l' });
+  await dialog.getByLabel('Unidad', { exact: true }).selectOption({ label: 'l' });
   await expectAccessible(page);
   await dialog.getByRole('button', { name: 'Guardar' }).click();
   await expect(row('Leche')).toContainText('2 l');

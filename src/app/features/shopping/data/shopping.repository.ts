@@ -1,8 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { AppError, unwrap } from '@core/errors/app-error';
+import { TablesUpdate } from '@core/supabase/database.types';
 import { SUPABASE } from '@core/supabase/supabase.client';
 import { UnitCode } from '@shared/domain/units';
 import {
+  ActualDetails,
   GenerateOptions,
   ItemDetails,
   ListSummary,
@@ -31,15 +33,18 @@ export class ShoppingRepository {
     const rows = unwrap(
       await this.supabase
         .from('shopping_lists')
-        .select(`${LIST}, shopping_list_items(is_checked)`)
+        .select(`${LIST}, shopping_list_items(is_checked, purchased_at)`)
         .eq('household_id', householdId)
         .order('created_at', { ascending: false }),
     );
-    return rows.map((row) => ({
-      ...toList(row),
-      total: row.shopping_list_items.length,
-      checked: row.shopping_list_items.filter((item) => item.is_checked).length,
-    }));
+    return rows.map((row) => {
+      const items = row.shopping_list_items.filter((item) => !item.purchased_at);
+      return {
+        ...toList(row),
+        total: items.length,
+        checked: items.filter((item) => item.is_checked).length,
+      };
+    });
   }
 
   /** null si no existe o es de otro hogar. */
@@ -57,7 +62,7 @@ export class ShoppingRepository {
       this.supabase
         .from('shopping_list_items')
         .select(
-          'id, product_id, description, source, needed_quantity, unit_code, needed_for, is_checked',
+          'id, product_id, description, source, needed_quantity, unit_code, needed_for, is_checked, actual_quantity, actual_unit_code, actual_price, expires_on, purchased_at',
         )
         .eq('household_id', householdId)
         .eq('shopping_list_id', id)
@@ -78,6 +83,11 @@ export class ShoppingRepository {
           auto: item.source === 'auto',
           origins: item.needed_for as unknown as Origin[],
           checked: item.is_checked,
+          purchased: item.purchased_at !== null,
+          actualQuantity: item.actual_quantity,
+          actualUnit: item.actual_unit_code as UnitCode | null,
+          price: item.actual_price,
+          expiresOn: item.expires_on,
         })),
       }
     );
@@ -145,8 +155,18 @@ export class ShoppingRepository {
     );
   }
 
-  updateItem(id: string, details: ItemDetails): Promise<void> {
-    return this.changeItem(id, toColumns(details));
+  /** Lo que sale del menú conserva lo que hacía falta: solo se anota lo comprado. */
+  updateItem(
+    { id, auto }: Pick<ShoppingItem, 'id' | 'auto'>,
+    details: ItemDetails & ActualDetails,
+  ): Promise<void> {
+    return this.changeItem(id, {
+      ...(auto ? {} : toColumns(details)),
+      actual_quantity: details.actualQuantity,
+      actual_unit_code: details.actualQuantity === null ? null : details.actualUnit,
+      actual_price: details.price,
+      expires_on: details.expiresOn,
+    });
   }
 
   /** RN-20: solo marca la línea; el stock entra al confirmar la compra. */
@@ -160,7 +180,7 @@ export class ShoppingRepository {
 
   private async changeItem(
     id: string,
-    changes: Partial<ReturnType<typeof toColumns>> & { is_checked?: boolean },
+    changes: TablesUpdate<'shopping_list_items'>,
   ): Promise<void> {
     const rows = unwrap(
       await this.supabase.from('shopping_list_items').update(changes).eq('id', id).select('id'),

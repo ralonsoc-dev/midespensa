@@ -3,6 +3,7 @@ import {
   Injector,
   afterNextRender,
   computed,
+  effect,
   inject,
   resource,
   signal,
@@ -10,10 +11,13 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucidePencil } from '@lucide/angular';
+import { AuthService } from '@core/auth/auth.service';
 import { Action } from '@core/errors/action';
 import { errorMessage } from '@core/errors/app-error';
 import { HouseholdContext } from '@core/household/household-context';
 import { liveResource } from '@core/household/live-resource';
+import { OfflineListStore } from '@core/offline/data/offline-list.store';
+import { OfflineLink } from '@core/offline/offline-link';
 import { CatalogRepository, Product } from '@features/inventory';
 import { formatShortDay, todayIn } from '@shared/domain/dates';
 import { Alert } from '@shared/ui/alert';
@@ -26,6 +30,7 @@ import { PageHeader } from '@shared/ui/page-header';
 import { ProductPicker } from '@shared/ui/product-picker';
 import { ShoppingRepository } from '../data/shopping.repository';
 import {
+  ActualDetails,
   GenerateOptions,
   ItemDetails,
   ItemView,
@@ -55,6 +60,7 @@ type OpenDialog =
     ListForm,
     LoadingState,
     LucidePencil,
+    OfflineLink,
     PageHeader,
     ProductPicker,
     RouterLink,
@@ -65,6 +71,8 @@ export class ListPage {
   private readonly repository = inject(ShoppingRepository);
   private readonly catalogRepository = inject(CatalogRepository);
   private readonly context = inject(HouseholdContext);
+  private readonly auth = inject(AuthService);
+  private readonly offline = inject(OfflineListStore);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly dialogRef = viewChild.required(Dialog);
@@ -114,10 +122,9 @@ export class ListPage {
   protected readonly list = computed(() => this.found()?.list);
   protected readonly heading = computed(() => this.list()?.name ?? $localize`Lista de la compra`);
   protected readonly items = computed(() =>
-    (this.found()?.items ?? []).map((item) => ({
-      ...item,
-      checked: this.pending().get(item.id) ?? item.checked,
-    })),
+    (this.found()?.items ?? [])
+      .filter((item) => !item.purchased)
+      .map((item) => ({ ...item, checked: this.pending().get(item.id) ?? item.checked })),
   );
   protected readonly checked = computed(() => this.items().filter((item) => item.checked).length);
   protected readonly products = computed(() =>
@@ -130,6 +137,14 @@ export class ListPage {
       this.catalog.hasValue() ? this.catalog.value().categories : [],
     ),
   );
+  /** Lo que ya entró en una compra. */
+  protected readonly bought = computed(() =>
+    groupItems(
+      (this.found()?.items ?? []).filter((item) => item.purchased),
+      this.products(),
+      [],
+    ).flatMap((group) => group.items),
+  );
   protected readonly dialogHeading = computed(() => {
     const dialog = this.dialog();
     if (dialog?.kind === 'item') return dialog.item.name;
@@ -137,6 +152,38 @@ export class ListPage {
       return this.list()?.generated ? this.updateLabel : this.addLabel;
     return $localize`Opciones de la lista`;
   });
+
+  constructor() {
+    // RF-607: se guarda cada vez que llega algo confirmado por el servidor.
+    effect(() => {
+      const found = this.found();
+      const userId = this.auth.user()?.id;
+      const householdId = this.context.active()?.id;
+      if (found === undefined || !userId || !householdId || !this.catalog.hasValue()) return;
+      if (!found || found.list.archived) {
+        this.offline.keepIf((list) => list.listId !== this.id);
+        return;
+      }
+      const { products, categories } = this.catalog.value();
+      const pending = found.items.filter((item) => !item.purchased);
+      this.offline.save({
+        userId,
+        householdId,
+        listId: this.id,
+        name: found.list.name,
+        savedAt: new Date().toISOString(),
+        groups: groupItems(pending, products, categories).map((group) => ({
+          name: group.name,
+          items: group.items.map(({ name, amount, reason, checked }) => ({
+            name,
+            amount,
+            reason,
+            checked,
+          })),
+        })),
+      });
+    });
+  }
 
   protected product(id: string | null): Product | null {
     return this.products().find((p) => p.id === id) ?? null;
@@ -224,8 +271,14 @@ export class ListPage {
     this.dialogRef().close();
   }
 
-  protected saveItem(id: string, details: ItemDetails): Promise<void> {
-    return this.finish($localize`Guardado.`, () => this.repository.updateItem(id, details));
+  /** Espera a que se guarden las últimas marcas: son las que entran en la compra. */
+  protected async purchase(): Promise<void> {
+    await this.queue;
+    if (this.checked()) await this.router.navigate(['/compra', this.id, 'confirmar']);
+  }
+
+  protected saveItem(item: ItemView, details: ItemDetails & ActualDetails): Promise<void> {
+    return this.finish($localize`Guardado.`, () => this.repository.updateItem(item, details));
   }
 
   protected removeItem(id: string): Promise<void> {

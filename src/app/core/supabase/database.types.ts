@@ -149,14 +149,14 @@ isOneToOne: false
                   ]
                 },"inventory_movements": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"household_id": string,"id": string,"lot_id": string,"meal_plan_entry_id": string | null,"product_id": string,"quantity_delta": number,"reason": string | null,"reverses_movement_id": string | null,"type": string,"unit_cost": number | null
+                    "created_at": string,"created_by": string | null,"household_id": string,"id": string,"lot_id": string,"meal_plan_entry_id": string | null,"product_id": string,"purchase_item_id": string | null,"quantity_delta": number,"reason": string | null,"reverses_movement_id": string | null,"type": string,"unit_cost": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"household_id": string,"id"?: string,"lot_id": string,"meal_plan_entry_id"?: string | null,"product_id": string,"quantity_delta": number,"reason"?: string | null,"reverses_movement_id"?: string | null,"type": string,"unit_cost"?: number | null
+                    "created_at"?: string,"created_by"?: string | null,"household_id": string,"id"?: string,"lot_id": string,"meal_plan_entry_id"?: string | null,"product_id": string,"purchase_item_id"?: string | null,"quantity_delta": number,"reason"?: string | null,"reverses_movement_id"?: string | null,"type": string,"unit_cost"?: number | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"household_id"?: string,"id"?: string,"lot_id"?: string,"meal_plan_entry_id"?: string | null,"product_id"?: string,"quantity_delta"?: number,"reason"?: string | null,"reverses_movement_id"?: string | null,"type"?: string,"unit_cost"?: number | null
+                    "created_at"?: string,"created_by"?: string | null,"household_id"?: string,"id"?: string,"lot_id"?: string,"meal_plan_entry_id"?: string | null,"product_id"?: string,"purchase_item_id"?: string | null,"quantity_delta"?: number,"reason"?: string | null,"reverses_movement_id"?: string | null,"type"?: string,"unit_cost"?: number | null
                   }
                   Relationships: [
                     {
@@ -188,6 +188,12 @@ isOneToOne: false
       columns: ["household_id","product_id"]
 isOneToOne: false
       referencedRelation: "products"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "inventory_movements_household_id_purchase_item_id_fkey"
+      columns: ["household_id","purchase_item_id"]
+isOneToOne: false
+      referencedRelation: "purchase_items"
       referencedColumns: ["household_id","id"]
     },{
       foreignKeyName: "inventory_movements_reverses_movement_id_fkey"
@@ -319,6 +325,88 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"purchase_items": {
+                  Row: {
+                    "base_quantity": number | null,"category_id": string | null,"description": string | null,"household_id": string,"id": string,"line_total": number | null,"product_id": string | null,"purchase_id": string,"quantity": number | null,"shopping_list_item_id": string | null,"unit_code": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "base_quantity"?: number | null,"category_id"?: string | null,"description"?: string | null,"household_id": string,"id"?: string,"line_total"?: number | null,"product_id"?: string | null,"purchase_id": string,"quantity"?: number | null,"shopping_list_item_id"?: string | null,"unit_code"?: string | null
+                  }
+                  Update: {
+                    "base_quantity"?: number | null,"category_id"?: string | null,"description"?: string | null,"household_id"?: string,"id"?: string,"line_total"?: number | null,"product_id"?: string | null,"purchase_id"?: string,"quantity"?: number | null,"shopping_list_item_id"?: string | null,"unit_code"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "purchase_items_household_id_category_id_fkey"
+      columns: ["household_id","category_id"]
+isOneToOne: false
+      referencedRelation: "product_categories"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "purchase_items_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "purchase_items_household_id_product_id_fkey"
+      columns: ["household_id","product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "purchase_items_household_id_purchase_id_fkey"
+      columns: ["household_id","purchase_id"]
+isOneToOne: false
+      referencedRelation: "purchases"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "purchase_items_household_id_shopping_list_item_id_fkey"
+      columns: ["household_id","shopping_list_item_id"]
+isOneToOne: false
+      referencedRelation: "shopping_list_items"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "purchase_items_unit_code_fkey"
+      columns: ["unit_code"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"purchases": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"household_id": string,"id": string,"purchased_on": string,"shopping_list_id": string | null,"store_name": string | null,"total_amount": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"household_id": string,"id"?: string,"purchased_on": string,"shopping_list_id"?: string | null,"store_name"?: string | null,"total_amount": number
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"household_id"?: string,"id"?: string,"purchased_on"?: string,"shopping_list_id"?: string | null,"store_name"?: string | null,"total_amount"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "purchases_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "purchases_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "purchases_household_id_shopping_list_id_fkey"
+      columns: ["household_id","shopping_list_id"]
+isOneToOne: false
+      referencedRelation: "shopping_lists"
+      referencedColumns: ["household_id","id"]
+    }
+                  ]
                 },"recipe_favorites": {
                   Row: {
                     "created_at": string,"household_id": string,"recipe_id": string,"user_id": string
@@ -443,17 +531,23 @@ isOneToOne: false
                   ]
                 },"shopping_list_items": {
                   Row: {
-                    "checked_at": string | null,"checked_by": string | null,"created_at": string,"description": string | null,"household_id": string,"id": string,"is_checked": boolean,"needed_for": NonNullable<Json>,"needed_quantity": number | null,"product_id": string | null,"shopping_list_id": string,"source": string,"unit_code": string | null,"updated_at": string
+                    "actual_price": number | null,"actual_quantity": number | null,"actual_unit_code": string | null,"checked_at": string | null,"checked_by": string | null,"created_at": string,"description": string | null,"expires_on": string | null,"household_id": string,"id": string,"is_checked": boolean,"needed_for": NonNullable<Json>,"needed_quantity": number | null,"product_id": string | null,"purchased_at": string | null,"shopping_list_id": string,"source": string,"unit_code": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"description"?: string | null,"household_id": string,"id"?: string,"is_checked"?: boolean,"needed_for"?: NonNullable<Json>,"needed_quantity"?: number | null,"product_id"?: string | null,"shopping_list_id": string,"source"?: string,"unit_code"?: string | null,"updated_at"?: string
+                    "actual_price"?: number | null,"actual_quantity"?: number | null,"actual_unit_code"?: string | null,"checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"description"?: string | null,"expires_on"?: string | null,"household_id": string,"id"?: string,"is_checked"?: boolean,"needed_for"?: NonNullable<Json>,"needed_quantity"?: number | null,"product_id"?: string | null,"purchased_at"?: string | null,"shopping_list_id": string,"source"?: string,"unit_code"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"description"?: string | null,"household_id"?: string,"id"?: string,"is_checked"?: boolean,"needed_for"?: NonNullable<Json>,"needed_quantity"?: number | null,"product_id"?: string | null,"shopping_list_id"?: string,"source"?: string,"unit_code"?: string | null,"updated_at"?: string
+                    "actual_price"?: number | null,"actual_quantity"?: number | null,"actual_unit_code"?: string | null,"checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"description"?: string | null,"expires_on"?: string | null,"household_id"?: string,"id"?: string,"is_checked"?: boolean,"needed_for"?: NonNullable<Json>,"needed_quantity"?: number | null,"product_id"?: string | null,"purchased_at"?: string | null,"shopping_list_id"?: string,"source"?: string,"unit_code"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "shopping_list_items_actual_unit_code_fkey"
+      columns: ["actual_unit_code"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["code"]
+    },{
       foreignKeyName: "shopping_list_items_checked_by_fkey"
       columns: ["checked_by"]
 isOneToOne: false
@@ -582,6 +676,9 @@ isOneToOne: false
                            },
 "change_member_role":
 { Args: { "p_household_id": string,"p_role": string,"p_user_id": string }; Returns: undefined
+                           },
+"confirm_purchase":
+{ Args: { "p_items": Json,"p_key": string,"p_list_id": string,"p_purchased_on": string,"p_store_name": string,"p_total": number }; Returns: Json
                            },
 "consume_stock":
 { Args: { "p_include_expired"?: boolean,"p_key": string,"p_lot_id"?: string,"p_product_id": string,"p_quantity": number,"p_reason"?: string,"p_type"?: string,"p_unit_code": string }; Returns: Json
