@@ -41,7 +41,7 @@ No hay servidor propio. El navegador habla directamente con Supabase, así que *
 | Cálculos de presentación | TypeScript puro | Escalar raciones, mostrar 1500 g como 1,5 kg |
 | Validación de formularios | Frontend, repetida en la base de datos | Campos obligatorios, rangos |
 
-La conversión de unidades existe en SQL y en TypeScript. Un único archivo de casos (`supabase/fixtures/unit-conversions.json`) alimenta las pruebas de ambos lados para que no diverjan.
+La conversión de unidades existe en SQL y en TypeScript. Un único archivo de casos (`supabase/tests/unit-conversions.json`) alimenta las pruebas de ambos lados para que no diverjan.
 
 ## 3. Capas del frontend
 
@@ -109,8 +109,7 @@ midespensa/
 │  └─ styles.css               # Tokens de diseño con Tailwind
 ├─ supabase/
 │  ├─ migrations/              # AAAAMMDDhhmmss_descripcion.sql
-│  ├─ fixtures/
-│  ├─ tests/                   # pgTAP: RLS, RPC y restricciones
+│  ├─ tests/                   # pgTAP: RLS, RPC, restricciones y casos de conversión
 │  ├─ seed.sql                 # Solo datos de desarrollo
 │  └─ config.jsonc
 └─ angular.json, package.json, ngsw-config.json...

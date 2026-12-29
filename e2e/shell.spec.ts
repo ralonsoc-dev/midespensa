@@ -7,11 +7,13 @@ const ROUTES = [
   'menu',
   'compra',
   'despensa',
+  'despensa/productos/nuevo',
   'recetas',
   'gastos',
   'ajustes',
   'ajustes/hogar',
   'ajustes/preferencias',
+  'ajustes/categorias',
   'ajustes/cuenta',
   'bienvenida',
 ];

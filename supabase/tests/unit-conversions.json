@@ -1,0 +1,26 @@
+{
+  "units": [
+    { "code": "g", "dimension": "mass", "factor": 1 },
+    { "code": "kg", "dimension": "mass", "factor": 1000 },
+    { "code": "ml", "dimension": "volume", "factor": 1 },
+    { "code": "l", "dimension": "volume", "factor": 1000 },
+    { "code": "tsp", "dimension": "volume", "factor": 5 },
+    { "code": "tbsp", "dimension": "volume", "factor": 15 },
+    { "code": "cup", "dimension": "volume", "factor": 250 },
+    { "code": "unit", "dimension": "count", "factor": 1 }
+  ],
+  "conversions": [
+    { "quantity": 1.5, "from": "kg", "to": "g", "unitWeight": null, "density": null, "expected": 1500 },
+    { "quantity": 250, "from": "ml", "to": "l", "unitWeight": null, "density": null, "expected": 0.25 },
+    { "quantity": 2, "from": "tbsp", "to": "ml", "unitWeight": null, "density": null, "expected": 30 },
+    { "quantity": 0, "from": "kg", "to": "g", "unitWeight": null, "density": null, "expected": 0 },
+    { "quantity": 2, "from": "unit", "to": "g", "unitWeight": 150, "density": null, "expected": 300 },
+    { "quantity": 0.3, "from": "kg", "to": "unit", "unitWeight": 150, "density": null, "expected": 2 },
+    { "quantity": 1, "from": "l", "to": "g", "unitWeight": null, "density": 0.92, "expected": 920 },
+    { "quantity": 100, "from": "g", "to": "ml", "unitWeight": null, "density": 0.92, "expected": 108.696 },
+    { "quantity": 1, "from": "unit", "to": "ml", "unitWeight": 103, "density": 1.03, "expected": 100 },
+    { "quantity": 1, "from": "unit", "to": "g", "unitWeight": null, "density": 0.92, "expected": null },
+    { "quantity": 1, "from": "ml", "to": "g", "unitWeight": 150, "density": null, "expected": null },
+    { "quantity": 1, "from": "unit", "to": "ml", "unitWeight": 150, "density": null, "expected": null }
+  ]
+}

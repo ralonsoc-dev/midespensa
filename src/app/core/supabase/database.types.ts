@@ -1,3 +1,4 @@
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
@@ -94,6 +95,70 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"product_categories": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"household_id": string,"id": string,"name": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"household_id": string,"id"?: string,"name": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"household_id"?: string,"id"?: string,"name"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_categories_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"products": {
+                  Row: {
+                    "allergens": (string)[],"archived_at": string | null,"base_unit_code": string,"category_id": string | null,"created_at": string,"default_location_id": string | null,"default_shelf_life_days": number | null,"density_g_per_ml": number | null,"display_unit_code": string,"household_id": string,"id": string,"min_stock": number,"name": string,"tracks_inventory": boolean,"unit_weight_g": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allergens"?: (string)[],"archived_at"?: string | null,"base_unit_code": string,"category_id"?: string | null,"created_at"?: string,"default_location_id"?: string | null,"default_shelf_life_days"?: number | null,"density_g_per_ml"?: number | null,"display_unit_code": string,"household_id": string,"id"?: string,"min_stock"?: number,"name": string,"tracks_inventory"?: boolean,"unit_weight_g"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "allergens"?: (string)[],"archived_at"?: string | null,"base_unit_code"?: string,"category_id"?: string | null,"created_at"?: string,"default_location_id"?: string | null,"default_shelf_life_days"?: number | null,"density_g_per_ml"?: number | null,"display_unit_code"?: string,"household_id"?: string,"id"?: string,"min_stock"?: number,"name"?: string,"tracks_inventory"?: boolean,"unit_weight_g"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "products_base_unit_code_fkey"
+      columns: ["base_unit_code"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "products_display_unit_code_fkey"
+      columns: ["display_unit_code"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "products_household_id_category_id_fkey"
+      columns: ["household_id","category_id"]
+isOneToOne: false
+      referencedRelation: "product_categories"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "products_household_id_default_location_id_fkey"
+      columns: ["household_id","default_location_id"]
+isOneToOne: false
+      referencedRelation: "storage_locations"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "products_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"display_name": string,"id": string,"last_household_id": string | null,"updated_at": string
@@ -113,6 +178,40 @@ isOneToOne: false
       referencedRelation: "households"
       referencedColumns: ["id"]
     }
+                  ]
+                },"storage_locations": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"household_id": string,"id": string,"kind": string,"name": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"household_id": string,"id"?: string,"kind": string,"name": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"household_id"?: string,"id"?: string,"kind"?: string,"name"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "storage_locations_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"units": {
+                  Row: {
+                    "code": string,"dimension": string,"name": string,"to_base_factor": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"dimension": string,"name": string,"to_base_factor": number
+                  }
+                  Update: {
+                    "code"?: string,"dimension"?: string,"name"?: string,"to_base_factor"?: number
+                  }
+                  Relationships: [
+                    
                   ]
                 },"user_food_preferences": {
                   Row: {
@@ -167,6 +266,12 @@ isOneToOne: false
                            },
 "remove_member":
 { Args: { "p_household_id": string,"p_user_id": string }; Returns: undefined
+                           },
+"reorder_categories":
+{ Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"reorder_locations":
+{ Args: { "p_ids": (string)[] }; Returns: undefined
                            },
 "revoke_invitation":
 { Args: { "p_invitation_id": string }; Returns: undefined

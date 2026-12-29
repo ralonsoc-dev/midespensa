@@ -1,0 +1,124 @@
+<app-page-header [heading]="heading" />
+
+@if (loadError(); as message) {
+  <app-error-state [message]="message" (retry)="data.reload()" />
+} @else if (!data.hasValue()) {
+  <app-loading-state />
+} @else if (id && !product()) {
+  <app-card>
+    <p i18n>Este producto no existe en el hogar activo.</p>
+    <a appButton class="mt-4" routerLink="/despensa" i18n>Volver a la despensa</a>
+  </app-card>
+} @else {
+  <form class="flex flex-col gap-6" novalidate (submit)="save($event)">
+    <app-card>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <app-text-field class="sm:col-span-2" [formField]="form.name" label="Nombre" i18n-label />
+        <app-select-field
+          [formField]="form.categoryId"
+          label="Categoría"
+          i18n-label
+          [options]="categories()"
+        />
+        <app-select-field
+          [formField]="form.displayUnit"
+          label="Se mide en"
+          i18n-label
+          [options]="units"
+        />
+      </div>
+    </app-card>
+
+    <app-card>
+      <h2 class="mb-4 text-lg font-semibold" i18n>Existencias</h2>
+      <label class="mb-4 flex min-h-11 items-center gap-3">
+        <input
+          #tracks
+          type="checkbox"
+          class="size-4 accent-primary"
+          [checked]="form.tracksInventory().value()"
+          (change)="form.tracksInventory().value.set(tracks.checked)"
+        />
+        <span i18n>Controlar cuánto queda</span>
+      </label>
+      @if (form.tracksInventory().value()) {
+        <div class="grid gap-4 sm:grid-cols-3">
+          <app-number-field
+            [formField]="form.minStock"
+            [label]="minStockLabel()"
+            hint="Lo que quieres tener siempre en casa."
+            i18n-hint
+          />
+          <app-select-field
+            [formField]="form.locationId"
+            label="Ubicación habitual"
+            i18n-label
+            [options]="locations()"
+          />
+          <app-number-field
+            [formField]="form.shelfLifeDays"
+            label="Días que suele durar"
+            i18n-label
+            hint="Servirá para proponer la caducidad."
+            i18n-hint
+          />
+        </div>
+      }
+    </app-card>
+
+    <app-card>
+      <h2 class="text-lg font-semibold" i18n>Equivalencias</h2>
+      <p class="mt-1 mb-4 text-text-muted" i18n>
+        Opcionales. Servirán para usar en una receta «2 cebollas» o «1 taza de harina».
+      </p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <app-number-field [formField]="form.unitWeight" label="Peso de una unidad (g)" i18n-label />
+        <app-number-field [formField]="form.density" label="Peso de un mililitro (g)" i18n-label />
+      </div>
+    </app-card>
+
+    <app-card>
+      <fieldset>
+        <legend class="mb-3 text-lg font-semibold" i18n>Alérgenos</legend>
+        <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          @for (allergen of allergens; track allergen.code) {
+            <label
+              class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border px-3 has-checked:border-primary has-checked:bg-primary-soft"
+            >
+              <input
+                #box
+                type="checkbox"
+                class="size-4 accent-primary"
+                [checked]="form.allergens().value().includes(allergen.code)"
+                (change)="toggleAllergen(allergen.code, box.checked)"
+              />
+              {{ allergen.label }}
+            </label>
+          }
+        </div>
+      </fieldset>
+    </app-card>
+
+    <app-alert [message]="action.error()" />
+    <div class="flex flex-wrap gap-3">
+      <button appButton type="submit" [disabled]="action.busy()" i18n>Guardar</button>
+      <a appButton variant="secondary" routerLink="/despensa" i18n>Cancelar</a>
+      @if (product(); as current) {
+        <button
+          appButton
+          class="sm:ml-auto"
+          variant="secondary"
+          type="button"
+          [disabled]="action.busy()"
+          (click)="archive(!current.archived)"
+        >
+          @if (current.archived) {
+            <ng-container i18n>Recuperar</ng-container>
+          } @else {
+            <ng-container i18n>Archivar</ng-container>
+          }
+        </button>
+      }
+    </div>
+  </form>
+}

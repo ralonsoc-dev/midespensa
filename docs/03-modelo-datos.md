@@ -198,15 +198,15 @@ erDiagram
 | `households` | `name`, `timezone`, `expiry_warning_days` | Nombre no vacío; días entre 0 y 60 |
 | `household_members` | `user_id`, `role` (`owner`, `member`) | PK `(household_id, user_id)`; al menos un propietario |
 | `household_invitations` | `token_hash`, `email` opcional, `expires_at`, `accepted_at`, `accepted_by`, `revoked_at`, `created_by` | `token_hash` único |
-| `user_food_preferences` | `user_id`, `kind` (`allergy`, `intolerance`, `diet`, `dislike`), `allergen_code`, `value`; `product_id` se añade con el catálogo (fase 2) | Exactamente uno de los que describen el contenido; se borra al salir del hogar |
+| `user_food_preferences` | `user_id`, `kind` (`allergy`, `intolerance`, `diet`, `dislike`), `allergen_code`, `value`; `product_id` se añadirá con los avisos del calendario (fase 4), que es donde se usa | Exactamente uno de los que describen el contenido; se borra al salir del hogar |
 
 ### Catálogo e inventario
 
 | Tabla | Campos propios | Restricciones |
 |---|---|---|
 | `units` | `code`, `name`, `dimension` (`mass`, `volume`, `count`), `to_base_factor` | Solo lectura; factor > 0 |
-| `product_categories` | `name`, `icon`, `sort_order`, `archived_at` | Nombre único por hogar sin distinguir mayúsculas |
-| `storage_locations` | `name`, `kind` (`pantry`, `fridge`, `freezer`, `other`), `sort_order`, `archived_at` | Nombre único por hogar |
+| `product_categories` | `name`, `sort_order`, `archived_at` | Nombre único entre las activas del hogar, sin distinguir mayúsculas |
+| `storage_locations` | `name`, `kind` (`pantry`, `fridge`, `freezer`, `other`), `sort_order`, `archived_at` | Nombre único entre las activas del hogar |
 | `products` | `name`, `category_id`, `base_unit_code`, `display_unit_code`, `min_stock`, `tracks_inventory`, `unit_weight_g`, `density_g_per_ml`, `allergens`, `default_location_id`, `default_shelf_life_days`, `archived_at` | Nombre único entre los activos; `min_stock >= 0`; la unidad base no cambia si hay historial o recetas |
 | `inventory_lots` | `product_id`, `location_id`, `quantity`, `expires_on`, `unit_cost`, `purchase_item_id` | `quantity >= 0`; `purchase_item_id` único |
 | `inventory_movements` | `product_id`, `lot_id`, `type` (`entry`, `consumption`, `adjustment`, `waste`), `quantity_delta`, `unit_cost`, `reason`, `meal_plan_entry_id`, `purchase_item_id`, `reverses_movement_id`, `created_by` | Delta distinto de 0 y con signo coherente con el tipo; `reverses_movement_id` único |
