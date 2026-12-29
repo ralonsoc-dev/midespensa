@@ -19,7 +19,7 @@ export interface ChartBar extends PeriodSpending {
       <ul class="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-text-muted">
         <li class="flex items-center gap-2">
           <span class="size-3 rounded-sm bg-primary"></span>
-          <ng-container i18n>Gastado</ng-container>
+          {{ valueLabel() }}
         </li>
         <li class="flex items-center gap-2">
           <span class="w-4 border-t-2 border-text"></span>
@@ -69,8 +69,10 @@ export interface ChartBar extends PeriodSpending {
         <thead class="text-sm text-text-muted">
           <tr>
             <th class="py-2 font-medium" scope="col" i18n>Periodo</th>
-            <th class="py-2 text-right font-medium" scope="col" i18n>Gastado</th>
-            <th class="py-2 text-right font-medium" scope="col" i18n>Presupuesto</th>
+            <th class="py-2 text-right font-medium" scope="col">{{ valueLabel() }}</th>
+            @if (hasBudget()) {
+              <th class="py-2 text-right font-medium" scope="col" i18n>Presupuesto</th>
+            }
           </tr>
         </thead>
         <tbody class="divide-y divide-border border-t border-border">
@@ -78,9 +80,11 @@ export interface ChartBar extends PeriodSpending {
             <tr>
               <th class="py-2 font-normal" scope="row">{{ bar.label }}</th>
               <td class="py-2 pl-3 text-right tabular-nums">{{ money(bar.total) }}</td>
-              <td class="py-2 pl-3 text-right tabular-nums">
-                {{ bar.budget === null ? '—' : money(bar.budget) }}
-              </td>
+              @if (hasBudget()) {
+                <td class="py-2 pl-3 text-right tabular-nums">
+                  {{ bar.budget === null ? '—' : money(bar.budget) }}
+                </td>
+              }
             </tr>
           }
         </tbody>
@@ -91,6 +95,7 @@ export interface ChartBar extends PeriodSpending {
 export class SpendingChart {
   readonly bars = input.required<readonly ChartBar[]>();
   readonly view = input.required<SpendingView>();
+  readonly valueLabel = input($localize`Gastado`);
 
   protected readonly money = formatMoney;
   protected readonly hasBudget = computed(() => this.bars().some((bar) => bar.budget !== null));

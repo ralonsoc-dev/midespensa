@@ -74,7 +74,7 @@ El ciclo completo funciona al terminar la **fase 5**. Es el momento de usar la a
 ## Fase 6 · Economía
 
 - Presupuesto, gasto semanal y mensual y sus gráficas. **Hecho.**
-- Precios por producto y desperdicio.
+- Precios por producto y desperdicio. **Hecho.**
 - Corrección de compras y registro de una compra sin lista (RF-702).
 
 **Salida:** los totales coinciden con las compras de origen en un juego de datos conocido.

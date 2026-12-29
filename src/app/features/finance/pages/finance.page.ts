@@ -45,6 +45,7 @@ import {
   unitemizedIn,
 } from '../domain/spending';
 import { BudgetForm } from '../ui/budget-form';
+import { FinanceNav } from '../ui/finance-nav';
 import { ChartBar, SpendingChart } from '../ui/spending-chart';
 
 const VIEWS: readonly { value: SpendingView; label: string }[] = [
@@ -65,6 +66,7 @@ const percent = new Intl.NumberFormat('es-ES', { style: 'percent' });
     Card,
     Dialog,
     ErrorState,
+    FinanceNav,
     LoadingState,
     LucideChevronLeft,
     LucideChevronRight,

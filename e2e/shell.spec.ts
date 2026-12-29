@@ -14,6 +14,8 @@ const ROUTES = [
   'recetas',
   'recetas/nueva',
   'gastos',
+  'gastos/precios',
+  'gastos/desperdicio',
   'ajustes',
   'ajustes/hogar',
   'ajustes/preferencias',
