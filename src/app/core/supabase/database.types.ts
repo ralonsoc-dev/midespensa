@@ -762,6 +762,9 @@ isOneToOne: false
               "already_member": boolean,"household_name": string
             }[]
                            },
+"register_purchase":
+{ Args: { "p_household_id": string,"p_items": Json,"p_key": string,"p_purchased_on": string,"p_store_name": string,"p_total": number }; Returns: Json
+                           },
 "remove_member":
 { Args: { "p_household_id": string,"p_user_id": string }; Returns: undefined
                            },
@@ -792,6 +795,9 @@ isOneToOne: false
                            },
 "update_lot_details":
 { Args: { "p_expires_on"?: string,"p_location_id"?: string,"p_lot_id": string }; Returns: undefined
+                           },
+"update_purchase":
+{ Args: { "p_prices": Json,"p_purchase_id": string,"p_purchased_on": string,"p_store_name": string,"p_total": number }; Returns: undefined
                            },
 "waste_by_month":
 { Args: { "p_from": string,"p_household_id": string,"p_to": string }; Returns: {

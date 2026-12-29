@@ -7,6 +7,7 @@ import { ShoppingItem, neededAmount } from './shopping-list';
 /** Una línea por confirmar, con lo que se propone para cada campo. */
 export interface PurchaseDraft {
   itemId: string;
+  productId: string | null;
   name: string;
   /** Entra en la despensa: necesita cantidad. */
   stocked: boolean;
@@ -66,6 +67,7 @@ export function drafts(
       const { locationId = null, shelfLifeDays = null } = product ?? {};
       return {
         itemId: item.id,
+        productId: item.productId,
         name: product?.name ?? item.description ?? '',
         stocked,
         needed: neededAmount(item, product),
@@ -80,6 +82,27 @@ export function drafts(
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+}
+
+/** Una línea para comprar algo que no estaba en ninguna lista (RF-702). */
+export function unlisted(
+  id: string,
+  what: Pick<ShoppingItem, 'productId' | 'description'>,
+): ShoppingItem {
+  return {
+    ...what,
+    id,
+    quantity: null,
+    unit: null,
+    auto: false,
+    origins: [],
+    checked: true,
+    purchased: false,
+    actualQuantity: null,
+    actualUnit: null,
+    price: null,
+    expiresOn: null,
+  };
 }
 
 /** Lo automático está en unidad base y se propone en la del producto. */

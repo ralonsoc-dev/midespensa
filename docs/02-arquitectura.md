@@ -131,7 +131,8 @@ Los clientes no tienen permiso de escritura directa sobre lotes, movimientos ni 
 | `prepare_meal` | Consume las cantidades revisadas y marca la comida como preparada. Si algo no llega, falla o, si se acepta, gasta lo que hay |
 | `revert_meal_preparation` | Crea los movimientos inversos y reabre la comida |
 | `confirm_purchase` | Crea compra, líneas, lotes y movimientos |
-| `update_purchase` | Corrige supermercado, fecha, total y precios |
+| `register_purchase` | Lo mismo sin lista; sin líneas, solo anota el gasto |
+| `update_purchase` | Corrige supermercado, fecha, total y precios, y lleva el coste nuevo a los lotes y a sus movimientos |
 | `generate_shopping_list` | Calcula necesidades y actualiza las líneas automáticas |
 
 `spending_by_day` y `spending_by_category` suman el gasto con los permisos de quien llama. La app agrupa por semana o mes, reparte el presupuesto entre las semanas según sus días y compara un periodo en curso con los mismos días del anterior.

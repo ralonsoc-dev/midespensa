@@ -38,7 +38,9 @@ const PAGE_SIZE = 30;
     TextField,
   ],
   template: `
-    <app-page-header heading="Compras" i18n-heading />
+    <app-page-header heading="Compras" i18n-heading>
+      <a appButton routerLink="nueva" i18n>Registrar compra</a>
+    </app-page-header>
     <app-card class="mb-6">
       <div class="grid gap-4 sm:grid-cols-3">
         <app-select-field
@@ -98,7 +100,7 @@ const PAGE_SIZE = 30;
         [icon]="icon"
         heading="No hay compras"
         i18n-heading
-        message="Aparecerán aquí cuando confirmes lo que has marcado en una lista."
+        message="Aparecerán aquí al confirmar una lista o al registrar una compra."
         i18n-message
       />
     }

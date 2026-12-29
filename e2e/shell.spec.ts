@@ -13,6 +13,7 @@ const ROUTES = [
   'despensa/historial',
   'recetas',
   'recetas/nueva',
+  'compra/compras/nueva',
   'gastos',
   'gastos/precios',
   'gastos/desperdicio',

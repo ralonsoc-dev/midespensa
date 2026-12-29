@@ -6,17 +6,28 @@ import { formatDay } from '@shared/domain/dates';
 import { formatMoney } from '@shared/domain/money';
 import { formatAmount } from '@shared/domain/units';
 import { Alert } from '@shared/ui/alert';
+import { Button } from '@shared/ui/button';
 import { ErrorState } from '@shared/ui/error-state';
 import { LoadingState } from '@shared/ui/loading-state';
 import { PageHeader } from '@shared/ui/page-header';
 import { PurchasesRepository } from '../data/purchases.repository';
 import { PurchaseLine, unitemized } from '../domain/purchase';
 
+const SAVED: Record<string, string> = {
+  stocked: $localize`Compra guardada. Los productos ya están en tu despensa.`,
+  saved: $localize`Compra guardada.`,
+  corrected: $localize`Cambios guardados.`,
+};
+
 @Component({
   selector: 'app-purchase-page',
-  imports: [Alert, ErrorState, LoadingState, PageHeader, RouterLink],
+  imports: [Alert, Button, ErrorState, LoadingState, PageHeader, RouterLink],
   template: `
-    <app-page-header [heading]="heading()" />
+    <app-page-header [heading]="heading()">
+      @if (purchase()) {
+        <a appButton variant="secondary" routerLink="editar" i18n>Corregir</a>
+      }
+    </app-page-header>
     <app-alert class="mb-4" kind="success" [message]="saved" />
     @if (loadError(); as message) {
       <app-error-state [message]="message" (retry)="data.reload()" />
@@ -63,11 +74,9 @@ export class PurchasePage {
   protected readonly gone = $localize`Alguien que ya no está en el hogar`;
   protected readonly day = formatDay;
   protected readonly money = formatMoney;
-  /** Solo al llegar desde la confirmación. */
+  /** Solo al llegar después de guardar. */
   protected readonly saved =
-    inject(Router).currentNavigation()?.extras.state?.['saved'] === true
-      ? $localize`Compra guardada. Los productos ya están en tu despensa.`
-      : null;
+    SAVED[String(inject(Router).currentNavigation()?.extras.state?.['saved'])] ?? null;
 
   protected readonly data = resource({
     params: () => this.context.active()?.id,
