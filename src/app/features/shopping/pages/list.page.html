@@ -15,6 +15,7 @@
 
 @if (loadError(); as message) {
   <app-error-state [message]="message" (retry)="retry()" />
+  <app-offline-link class="mt-4 block text-center text-primary" />
 } @else if (!data.hasValue() || !catalog.hasValue()) {
   <app-loading-state />
 } @else if (!list()) {

@@ -211,7 +211,8 @@ La app se suscribe a los cambios del hogar activo. **El evento solo indica que a
 ## 8. PWA
 
 - El service worker de Angular guarda la aplicación y sus recursos estáticos. **No guarda respuestas de la API**, para no mezclar datos de cuentas u hogares.
-- La última lista abierta se guarda en IndexedDB por persona y hogar, y se borra al cerrar sesión.
+- La última lista abierta se guarda en `localStorage` tal como se ve en pantalla (RF-607). Hay una sola copia por dispositivo, ligada a la persona de la sesión y a su hogar. Se borra al cerrar sesión, al entrar otra persona, al salir del hogar y al archivar o eliminar la lista.
+- `/sin-conexion` la muestra sin pedir nada al servidor. Al abrir la app se llega ahí si el navegador no tiene red o si la sesión o el hogar tardan más de 5 segundos. Así también funciona con la sesión caducada, que sin red no se puede renovar.
 - Cuando hay versión nueva se avisa; nunca se recarga con un formulario a medias.
 - En iOS no hay aviso de instalación automático, así que se muestran instrucciones.
 

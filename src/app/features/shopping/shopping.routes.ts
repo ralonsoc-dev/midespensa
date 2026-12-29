@@ -1,5 +1,14 @@
 import { Routes } from '@angular/router';
 
+/** Fuera del marco de la app: se abre sin sesión ni hogar cargados. */
+export const offlineRoutes: Routes = [
+  {
+    path: 'sin-conexion',
+    title: $localize`Sin conexión`,
+    loadComponent: () => import('./pages/offline-list.page').then((m) => m.OfflineListPage),
+  },
+];
+
 export default [
   { path: '', loadComponent: () => import('./pages/lists.page').then((m) => m.ListsPage) },
   {

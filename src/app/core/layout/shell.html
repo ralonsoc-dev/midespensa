@@ -87,6 +87,13 @@
       </div>
     }
 
+    @if (connection.offline()) {
+      <div role="status" class="flex flex-wrap items-center gap-x-4 bg-primary-soft px-4 py-2">
+        <span i18n>Sin conexión: no se guardarán los cambios.</span>
+        <app-offline-link />
+      </div>
+    }
+
     <main
       #main
       id="main"
@@ -95,6 +102,7 @@
     >
       @if (context.error(); as message) {
         <app-error-state [message]="message" (retry)="context.reload()" />
+        <app-offline-link class="mt-4 block text-center text-primary" />
       } @else {
         <router-outlet />
       }

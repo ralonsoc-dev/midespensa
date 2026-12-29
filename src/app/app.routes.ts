@@ -14,6 +14,11 @@ export const routes: Routes = [
         loadChildren: () =>
           import('@features/households/households.routes').then((m) => m.onboardingRoutes),
       },
+      {
+        path: '',
+        loadChildren: () =>
+          import('@features/shopping/shopping.routes').then((m) => m.offlineRoutes),
+      },
     ],
   },
   {

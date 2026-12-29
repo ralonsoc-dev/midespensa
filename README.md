@@ -2,7 +2,7 @@
 
 Aplicación web para planificar comidas y gestionar la despensa, las recetas, la compra y el gasto de un hogar.
 
-**Estado:** fase 5 en curso. Hay hogares compartidos, despensa con lotes y caducidades, recetario, calendario de comidas que descuenta existencias al prepararlas y listas de la compra en directo que, al confirmar la compra, llenan la despensa; el módulo de gastos no tiene funcionalidad.
+**Estado:** fase 5 en curso. Hay hogares compartidos, despensa con lotes y caducidades, recetario, calendario de comidas que descuenta existencias al prepararlas y listas de la compra en directo que, al confirmar la compra, llenan la despensa, y la última lista abierta se puede leer sin conexión; el módulo de gastos no tiene funcionalidad.
 
 ```powershell
 npm ci

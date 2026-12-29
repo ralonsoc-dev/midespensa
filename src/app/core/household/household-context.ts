@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { AuthService } from '@core/auth/auth.service';
 import { errorMessage } from '@core/errors/app-error';
+import { OfflineListStore } from '@core/offline/data/offline-list.store';
 import { HouseholdContextRepository, HouseholdSummary } from './data/household-context.repository';
 
 /** Hogares de la persona y cuál está activo. Los demás módulos leen de aquí. */
@@ -8,6 +9,7 @@ import { HouseholdContextRepository, HouseholdSummary } from './data/household-c
 export class HouseholdContext {
   private readonly auth = inject(AuthService);
   private readonly repository = inject(HouseholdContextRepository);
+  private readonly offline = inject(OfflineListStore);
   private readonly activeId = signal<string | null>(null);
   private loading: Promise<void> | null = null;
   private saving: Promise<void> = Promise.resolve();
@@ -51,6 +53,8 @@ export class HouseholdContext {
       await this.saving;
       const data = await this.repository.load(userId);
       this.households.set(data.households);
+      // Quien ya no está en un hogar no conserva su lista.
+      this.offline.keepIf((list) => data.households.some((h) => h.id === list.householdId));
       this.displayName.set(data.displayName);
       this.activeId.set(data.lastHouseholdId);
       this.error.set(null);

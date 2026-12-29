@@ -65,7 +65,7 @@ El ciclo completo funciona al terminar la **fase 5**. Es el momento de usar la a
 
 - Listas manuales y automáticas, agrupación y tiempo real. **Hecho.**
 - Datos reales de cada línea, confirmación de compra e historial básico de compras. **Hecho.**
-- Consulta sin conexión.
+- Consulta sin conexión de la última lista abierta. **Hecho.**
 
 **Salida:** RN-12, RN-13 y RN-17 a RN-25 probadas. Pasa el recorrido completo de receta a inventario.
 
