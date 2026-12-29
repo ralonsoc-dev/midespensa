@@ -1,5 +1,6 @@
 import fixture from '../../../../supabase/tests/unit-conversions.json';
 import {
+  missingEquivalences,
   UNITS,
   UnitCode,
   baseUnit,
@@ -28,6 +29,15 @@ it.each(fixture.conversions)(
     else expect(result).toBeCloseTo(expected, 3);
   },
 );
+
+it('RN-10: sabe qué equivalencia falta', () => {
+  const none = { unitWeight: null, density: null };
+  expect(missingEquivalences('kg', 'g', none)).toEqual([]);
+  expect(missingEquivalences('unit', 'g', none)).toEqual(['unitWeight']);
+  expect(missingEquivalences('cup', 'g', none)).toEqual(['density']);
+  expect(missingEquivalences('unit', 'ml', none)).toEqual(['unitWeight', 'density']);
+  expect(missingEquivalences('unit', 'ml', { unitWeight: 1, density: 1 })).toEqual([]);
+});
 
 it('ofrece solo las unidades convertibles', () => {
   expect(convertibleUnits('g', { unitWeight: null, density: null })).toEqual(['g', 'kg']);

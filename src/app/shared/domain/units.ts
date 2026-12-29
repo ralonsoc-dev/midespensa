@@ -61,6 +61,26 @@ export function convertibleUnits(unit: UnitCode, equivalences: Equivalences): Un
   );
 }
 
+/** Qué tiene que indicar el producto para poder convertir entre dos unidades (RN-10). */
+export function missingEquivalences(
+  from: UnitCode,
+  to: UnitCode,
+  { unitWeight, density }: Equivalences,
+): (keyof Equivalences)[] {
+  const dimensions = [UNITS[from].dimension, UNITS[to].dimension];
+  if (dimensions[0] === dimensions[1]) return [];
+  const missing: (keyof Equivalences)[] = [];
+  if (dimensions.includes('count') && !unitWeight) missing.push('unitWeight');
+  if (dimensions.includes('volume') && !density) missing.push('density');
+  return missing;
+}
+
+/** Muestra una cantidad que ya está en su unidad, redondeada solo para leerla. */
+export function formatAmount(quantity: number, unit: UnitCode): string {
+  const value = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 }).format(quantity);
+  return `${value} ${UNITS[unit].symbol}`;
+}
+
 /** Muestra una cantidad guardada en unidad base, por ejemplo 1500 g como «1,5 kg». */
 export function formatQuantity(quantity: number, unit: UnitCode): string {
   const value = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 3 }).format(

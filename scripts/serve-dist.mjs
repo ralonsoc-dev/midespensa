@@ -22,7 +22,9 @@ const headers = Object.fromEntries(
     // Las pruebas usan el Supabase local, que la política publicada no permite.
     .map(([name, value]) => [
       name,
-      value.replace(/connect-src [^;]*/, '$& http://127.0.0.1:54321 ws://127.0.0.1:54321'),
+      value
+        .replace(/connect-src [^;]*/, '$& http://127.0.0.1:54321 ws://127.0.0.1:54321')
+        .replace(/img-src [^;]*/, '$& http://127.0.0.1:54321'),
     ]),
 );
 

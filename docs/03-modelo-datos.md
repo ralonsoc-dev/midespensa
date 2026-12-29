@@ -227,7 +227,7 @@ Un movimiento inverso conserva el tipo del original, con signo contrario. Así, 
 
 | Tabla | Campos propios | Restricciones |
 |---|---|---|
-| `recipes` | `title`, `description`, `photo_path`, `servings`, `prep_minutes`, `cook_minutes`, `tags`, `archived_at`, `created_by` | `servings > 0`; tiempos ≥ 0 |
+| `recipes` | `title`, `description`, `photo_path`, `servings`, `prep_minutes`, `cook_minutes`, `tags`, `created_by` | `servings > 0`; tiempos ≥ 0; la foto está en la carpeta de la receta. `archived_at` se añadirá con el menú (fase 4) |
 | `recipe_ingredients` | `recipe_id`, `product_id`, `quantity`, `unit_code`, `is_optional`, `note`, `position` | Cantidad y unidad ambas nulas (al gusto) o ambas informadas y > 0; unidad convertible |
 | `recipe_steps` | `recipe_id`, `position`, `instruction`, `duration_minutes` | Posición única por receta |
 | `recipe_favorites` | `recipe_id`, `user_id` | PK compuesta |
@@ -290,7 +290,8 @@ Las claves foráneas restantes también llevan índice.
 | `user_food_preferences` | Miembros del hogar | La propia persona |
 | `units` | Personas autenticadas | Nadie |
 | Categorías, ubicaciones y productos | Miembros | Miembros |
-| Recetas, ingredientes, pasos, menú, listas y líneas | Miembros | Miembros |
+| Recetas, ingredientes y pasos | Miembros | Solo por función; las recetas sí se borran directamente |
+| Menú, listas y líneas | Miembros | Miembros |
 | `recipe_favorites` | La propia persona | La propia persona |
 | Lotes, movimientos, compras y líneas de compra | Miembros | Solo por función |
 | `budgets` | Miembros | Propietarios |

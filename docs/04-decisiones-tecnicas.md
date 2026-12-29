@@ -64,11 +64,11 @@ Las versiones se fijan con `package-lock.json`. TypeScript se actualiza solo cua
 
 **Decisión:** usar Signal Forms.
 
-**Validado en la fase 0** (`src/app/spikes/signal-forms.spec.ts`): listas dinámicas que conservan su estado al reordenar, validación entre campos y errores del servidor. La prueba se eliminará cuando exista el formulario de recetas.
+**Validado en la fase 0 con una prueba de concepto**: listas dinámicas que conservan su estado al reordenar, validación entre campos y errores del servidor. El formulario de recetas ya lo usa y sus pruebas sustituyen a aquella.
 
 ## DT-08 · Componentes propios con Tailwind y Angular CDK
 
-**Decisión:** CDK para diálogos, foco y arrastrar; el aspecto es propio.
+**Decisión:** CDK para diálogos, foco y arrastrar; el aspecto es propio. CDK aún no se ha instalado: los diálogos usan el elemento nativo y las listas se ordenan con botones, que también sirven con teclado.
 
 **Motivo:** permite una identidad visual propia sin reescribir la accesibilidad. **Descartado:** Angular Material, por el esfuerzo de adaptar su aspecto.
 

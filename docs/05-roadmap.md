@@ -1,6 +1,6 @@
 # Roadmap
 
-Estado: aprobado el 28/12/2026 · fase 0 completada · fase 1 completada y probada en staging con dos personas; correo aplazado (DT-14)
+Estado: aprobado el 28/12/2026 · fase 0 completada · fase 1 completada y probada en staging con dos personas; correo aplazado (DT-14) · fase 2 completada · fase 3 completada en local
 
 Cada fase termina en algo desplegado y utilizable, y no empieza hasta que la anterior cumple sus criterios de salida. El tamaño es relativo, no una estimación de tiempo.
 
@@ -48,8 +48,8 @@ El ciclo completo funciona al terminar la **fase 5**. Es el momento de usar la a
 
 ## Fase 3 · Recetario
 
-- Recetas, ingredientes, pasos, fotos, etiquetas y favoritos.
-- Ajuste de raciones y clasificación por disponibilidad.
+- Recetas, ingredientes, pasos, fotos, etiquetas y favoritos. **Hecho.** El archivado llegará con el calendario, que es lo que puede impedir borrar una receta.
+- Ajuste de raciones y clasificación por disponibilidad. **Hecho.**
 
 **Salida:** RN-10 y RN-11 probadas. Se crea una receta con foto desde el móvil sin salir del formulario.
 
