@@ -19,9 +19,10 @@ import { HouseholdsRepository } from '../data/households.repository';
         <p i18n>Este enlace no contiene ninguna invitación. Pide que te lo envíen otra vez.</p>
         <a appButton routerLink="/inicio" i18n>Ir al inicio</a>
       } @else if (!auth.user()) {
-        <p i18n>Entra o crea una cuenta para ver la invitación. La guardaremos mientras tanto.</p>
+        <p i18n>
+          Entra con tu cuenta para ver la invitación. Si no tienes, pídela a quien te ha invitado.
+        </p>
         <a appButton routerLink="/acceso" i18n>Entrar</a>
-        <a appButton variant="secondary" routerLink="/registro" i18n>Crear una cuenta</a>
       } @else {
         @if (household(); as name) {
           <p i18n>

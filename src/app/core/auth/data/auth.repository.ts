@@ -22,22 +22,13 @@ export class AuthRepository {
     check(await this.supabase.auth.signInWithPassword({ email, password }));
   }
 
-  /** No indica si el correo ya estaba registrado. */
-  async signUp(email: string, password: string, displayName: string): Promise<void> {
-    const { error } = await this.supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { display_name: displayName } },
-    });
-    if (error && error.code !== 'user_already_exists') throw toAppError(error);
-  }
-
   async requestPasswordReset(email: string): Promise<void> {
     check(await this.supabase.auth.resetPasswordForEmail(email));
   }
 
-  async verify(tokenHash: string, type: 'email' | 'recovery'): Promise<void> {
-    check(await this.supabase.auth.verifyOtp({ token_hash: tokenHash, type }));
+  /** Valida el enlace del correo para cambiar la contraseña. */
+  async verifyRecovery(tokenHash: string): Promise<void> {
+    check(await this.supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' }));
   }
 
   async updatePassword(password: string): Promise<void> {

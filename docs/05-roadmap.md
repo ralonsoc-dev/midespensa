@@ -1,6 +1,6 @@
 # Roadmap
 
-Estado: aprobado el 28/12/2026 · fase 0 completada · fase 1 implementada en local, pendiente del correo en staging
+Estado: aprobado el 28/12/2026 · fase 0 completada · fase 1 publicada en staging, pendiente del correo
 
 Cada fase termina en algo desplegado y utilizable, y no empieza hasta que la anterior cumple sus criterios de salida. El tamaño es relativo, no una estimación de tiempo.
 
@@ -32,7 +32,7 @@ El ciclo completo funciona al terminar la **fase 5**. Es el momento de usar la a
 
 ## Fase 1 · Autenticación y hogares
 
-- Registro, acceso y recuperación, con SMTP.
+- Acceso y recuperación. Registro cerrado (DT-16).
 - Hogares, miembros, invitaciones, roles y preferencias.
 - Funciones de pertenencia, políticas y batería de pruebas RLS reutilizable en las demás fases.
 

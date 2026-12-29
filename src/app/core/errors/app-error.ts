@@ -8,7 +8,7 @@ export class AppError extends Error {
 const MESSAGES: Record<string, string> = {
   network: $localize`No hay conexión con el servidor. Comprueba tu conexión e inténtalo de nuevo.`,
   invalid_credentials: $localize`El correo o la contraseña no son correctos.`,
-  email_not_confirmed: $localize`Confirma tu correo antes de entrar. Busca el mensaje que te enviamos.`,
+  email_not_confirmed: $localize`Esta cuenta está sin activar. Avisa a quien la creó.`,
   weak_password: $localize`Esa contraseña es demasiado fácil de adivinar. Elige otra.`,
   same_password: $localize`La contraseña nueva debe ser distinta de la anterior.`,
   otp_expired: $localize`El enlace ha caducado o ya se ha usado. Pide uno nuevo.`,

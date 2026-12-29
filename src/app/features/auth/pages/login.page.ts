@@ -34,9 +34,6 @@ import { TextField } from '@shared/ui/text-field';
       <a routerLink="/recuperar" class="font-medium text-primary underline underline-offset-4" i18n
         >He olvidado mi contraseña</a
       >
-      <a routerLink="/registro" class="font-medium text-primary underline underline-offset-4" i18n
-        >Crear una cuenta</a
-      >
     </div>
   `,
 })
