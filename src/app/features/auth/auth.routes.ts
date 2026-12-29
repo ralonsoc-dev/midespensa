@@ -9,12 +9,6 @@ export default [
     loadComponent: () => import('./pages/login.page').then((m) => m.LoginPage),
   },
   {
-    path: 'registro',
-    title: $localize`Crear una cuenta`,
-    canActivate: [guestGuard],
-    loadComponent: () => import('./pages/register.page').then((m) => m.RegisterPage),
-  },
-  {
     path: 'recuperar',
     title: $localize`Recuperar el acceso`,
     canActivate: [guestGuard],

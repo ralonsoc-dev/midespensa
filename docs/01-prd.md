@@ -106,7 +106,7 @@ Si el pollo caducara el viernes, en ambos casos habría que comprar **200 g**.
 
 | ID | Requisito | Criterios de aceptación |
 |---|---|---|
-| RF-101 | Registro, acceso, cierre de sesión y recuperación de contraseña por correo | Los errores no revelan si un correo está registrado. Al cerrar sesión se borran los datos guardados en el dispositivo. |
+| RF-101 | Acceso, cierre de sesión y recuperación de contraseña por correo. El registro está cerrado: las cuentas las crea la administración | Los errores no revelan si un correo está registrado. Al cerrar sesión se borran los datos guardados en el dispositivo. |
 | RF-102 | Crear un hogar | Quien lo crea es propietario. Se generan ubicaciones, categorías y un catálogo básico. |
 | RF-103 | Pertenecer a varios hogares | Hay selector de hogar activo. Al cambiar, no queda en pantalla ningún dato del anterior. |
 | RF-104 | Invitar mediante enlace | Caduca a los 7 días, sirve una sola vez, se puede revocar y puede limitarse a un correo. |
@@ -229,7 +229,7 @@ Las alergias son datos de salud. Por eso son opcionales, solo las ve el hogar en
 | Dar de alta productos resulta pesado | Catálogo inicial y creación rápida desde recetas y listas |
 | Una política RLS incorrecta expone datos | Pruebas automáticas de acceso cruzado por tabla |
 | El plan gratuito de Supabase pausa proyectos inactivos y no incluye copias de seguridad | Exportación programada y documentación para restaurar |
-| El correo integrado de Supabase no sirve para producción | SMTP propio con plan gratuito, configurado antes de abrir el registro |
+| El correo integrado de Supabase no sirve para producción | SMTP propio con plan gratuito, configurado antes de ofrecer la recuperación de contraseña a otras personas |
 
 ## 8. Decisiones aprobadas
 

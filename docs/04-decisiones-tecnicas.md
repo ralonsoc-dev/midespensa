@@ -108,15 +108,21 @@ Wrangler crea ya los proyectos nuevos en Workers. Este se creó en Pages con `wr
 
 ## DT-14 · Correo
 
-**Decisión:** SMTP externo con plan gratuito para confirmar cuentas y recuperar contraseñas. Las invitaciones se comparten como enlace, sin enviar correo.
+**Decisión:** SMTP externo con plan gratuito para recuperar contraseñas. Las invitaciones se comparten como enlace, sin enviar correo.
 
-**Motivo:** el servicio integrado de Supabase está pensado para pruebas. **Pendiente:** elegir proveedor y comprobar sus límites en la fase 1.
+**Motivo:** el servicio integrado de Supabase está pensado para pruebas. **Propuesto:** Brevo. No es imprescindible mientras el registro esté cerrado (DT-16); sin él, la recuperación de contraseña no funciona en los entornos publicados.
 
 ## DT-15 · Producción se lanza a mano
 
 **Decisión:** `main` se publica en staging y producción se despliega con un lanzamiento manual en GitHub Actions.
 
 **Motivo:** ofrece el mismo control que una aprobación por entorno sin depender del plan de GitHub.
+
+## DT-16 · Registro cerrado
+
+**Decisión:** nadie puede crearse una cuenta. La administración las crea en el panel de Supabase. Se bloquea en el servidor de Auth, no solo en la interfaz.
+
+**Motivo:** la aplicación es para un grupo conocido de personas. Crear usuarios desde la propia aplicación exigiría la clave secreta en un servidor propio, algo que el panel ya resuelve.
 
 ## Fuentes
 

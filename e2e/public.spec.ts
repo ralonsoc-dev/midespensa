@@ -7,7 +7,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
   }) => {
     const errors = collectErrors(page);
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-    for (const route of ['acceso', 'registro', 'recuperar', 'confirmar', 'invitacion']) {
+    for (const route of ['acceso', 'recuperar', 'confirmar', 'invitacion']) {
       await page.goto(`/${route}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expectAccessible(page);
@@ -17,20 +17,24 @@ for (const colorScheme of ['light', 'dark'] as const) {
 }
 
 test('sin sesión, cualquier pantalla lleva al acceso', async ({ page }) => {
-  for (const route of ['', 'compra', 'ajustes/hogar', 'bienvenida', 'nueva-contrasena']) {
+  for (const route of [
+    '',
+    'registro',
+    'compra',
+    'ajustes/hogar',
+    'bienvenida',
+    'nueva-contrasena',
+  ]) {
     await page.goto(`/${route}`);
     await expect(page).toHaveURL(/\/acceso$/);
   }
 });
 
-test('el registro explica qué falta antes de enviar nada', async ({ page }) => {
-  await page.goto('/registro');
-  await page.getByLabel('Correo electrónico').fill('no-es-un-correo');
-  await page.getByLabel('Contraseña').fill('corta');
-  await page.getByRole('button', { name: 'Crear cuenta' }).click();
-  await expect(page.getByText('Escribe tu nombre.')).toBeVisible();
-  await expect(page.getByText('Ese correo no parece válido.')).toBeVisible();
-  await expect(page.getByText('Usa al menos 10 caracteres.')).toBeVisible();
+test('el acceso explica qué falta antes de enviar nada', async ({ page }) => {
+  await page.goto('/acceso');
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.getByText('Escribe tu correo.')).toBeVisible();
+  await expect(page.getByText('Escribe tu contraseña.')).toBeVisible();
 });
 
 test('la aplicación abre sin conexión tras la primera visita', async ({
@@ -58,6 +62,6 @@ test('la aplicación abre sin conexión tras la primera visita', async ({
     )
     .toBe(urls.length);
   await context.setOffline(true);
-  await page.goto('/registro');
-  await expect(page.getByRole('heading', { level: 1, name: 'Crear una cuenta' })).toBeVisible();
+  await page.goto('/recuperar');
+  await expect(page.getByRole('heading', { level: 1, name: 'Recuperar el acceso' })).toBeVisible();
 });

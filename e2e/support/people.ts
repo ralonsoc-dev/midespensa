@@ -36,6 +36,12 @@ export async function createPerson(name: string): Promise<Person> {
   return person;
 }
 
+/** Intenta registrarse como lo haría un desconocido y devuelve el código de error. */
+export async function signUpError(person: Person): Promise<string | undefined> {
+  const { error } = await client('E2E_PUBLISHABLE_KEY').auth.signUp(person);
+  return error?.code;
+}
+
 /** Cliente con los mismos permisos que tendría la persona desde el navegador. */
 export async function apiAs(person: Person): Promise<SupabaseClient<Database>> {
   const api = client('E2E_PUBLISHABLE_KEY');

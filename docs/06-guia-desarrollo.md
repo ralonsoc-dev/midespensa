@@ -58,6 +58,12 @@ $env:E2E_BASE_URL='https://staging.midespensa-8je.pages.dev'; npm run e2e; Remov
 
 Docker Desktop debe estar abierto. `db:start` arranca solo base de datos, autenticación, API, tiempo real, almacenamiento y correo de prueba (`http://127.0.0.1:54324`). Deja fuera Studio y otros servicios para ahorrar memoria: en un equipo de 8 GB, los contenedores usan unos 700 MB en reposo.
 
+## Crear usuarios
+
+El registro está cerrado. En el panel de Supabase del entorno: **Authentication → Users → Add user → Create new user**, con **Auto Confirm User** marcado y una contraseña de al menos 10 caracteres. La persona puede poner su nombre después en **Ajustes → Cuenta**.
+
+En cada entorno nuevo hay que desactivar **Allow new users to sign up** en **Authentication → Sign In / Providers**.
+
 ## Migraciones
 
 ```powershell

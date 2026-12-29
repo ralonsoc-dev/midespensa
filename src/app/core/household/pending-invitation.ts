@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 const KEY = 'midespensa.invitation';
 
 /**
- * Recuerda una invitación mientras la persona se registra y confirma su correo,
+ * Recuerda una invitación mientras la persona entra o recupera su contraseña,
  * algo que suele terminar en otra pestaña.
  */
 @Injectable({ providedIn: 'root' })
