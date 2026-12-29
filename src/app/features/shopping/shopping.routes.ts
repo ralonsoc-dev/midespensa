@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
-import { ShoppingPage } from './pages/shopping.page';
 
-export default [{ path: '', component: ShoppingPage }] satisfies Routes;
+export default [
+  { path: '', loadComponent: () => import('./pages/lists.page').then((m) => m.ListsPage) },
+  { path: ':id', loadComponent: () => import('./pages/list.page').then((m) => m.ListPage) },
+] satisfies Routes;

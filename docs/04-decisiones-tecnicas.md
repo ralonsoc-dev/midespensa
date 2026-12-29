@@ -139,3 +139,9 @@ Lo relativo a Supabase, Cloudflare y Signal Forms procede de resúmenes de búsq
 **Decisión:** cada comida guarda su fecha y no hay tabla `meal_plans`, prevista en el modelo inicial.
 
 **Motivo:** esa tabla solo aportaba notas semanales, que ningún requisito pide, y obligaba a crear semanas al planificar, mover y copiar.
+
+## DT-18 · Avisos en directo por canal privado
+
+**Decisión:** un trigger por operación envía a `household:<id>` qué tabla ha cambiado, con Realtime Broadcast. No se usa la replicación de cambios de Supabase (`postgres_changes`).
+
+**Motivo:** esa replicación no filtra los borrados por hogar y manda un mensaje por fila. Con el canal, una política sobre `realtime.messages` decide quién escucha, no viajan datos y una operación de muchas filas avisa una vez por tabla.

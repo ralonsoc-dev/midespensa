@@ -233,13 +233,15 @@ La semana no se guarda: se calcula a partir de la fecha (DT-17).
 
 | Tabla | Campos propios | Restricciones |
 |---|---|---|
-| `shopping_lists` | `name`, `status` (`active`, `completed`, `archived`), `period_from`, `period_to`, `include_optional`, `include_min_stock`, `generated_at`, `created_by` | Ambas fechas o ninguna; `period_from <= period_to` |
-| `shopping_list_items` | `product_id`, `description`, `source` (`manual`, `auto`), `needed_quantity`, `unit_code`, `needed_for` (jsonb), `is_checked`, `checked_by`, `checked_at`, `actual_quantity`, `actual_unit_code`, `actual_price`, `expires_on`, `purchased_at` | Producto o descripción; una línea automática pendiente por producto y lista; no se edita tras comprarse |
+| `shopping_lists` | `name`, `status` (`active`, `archived`), `period_from`, `period_to`, `include_optional`, `include_min_stock`, `generated_at`, `created_by` | Ambas fechas o ninguna; `period_from <= period_to` |
+| `shopping_list_items` | `product_id`, `description`, `source` (`manual`, `auto`), `needed_quantity`, `unit_code`, `needed_for` (jsonb), `is_checked`, `checked_by`, `checked_at`, `actual_quantity`, `actual_unit_code`, `actual_price`, `expires_on`, `purchased_at` | Producto o descripción; una línea automática sin marcar por producto y lista; no se edita tras comprarse |
 | `purchases` | `shopping_list_id`, `store_name`, `purchased_on`, `total_amount`, `created_by` | Importe ≥ 0 |
 | `purchase_items` | `purchase_id`, `product_id`, `description`, `category_id`, `shopping_list_item_id`, `quantity`, `unit_code`, `base_quantity`, `line_total` | `shopping_list_item_id` único; cantidades > 0; importe ≥ 0 |
 | `budgets` | `month`, `amount` | Único por hogar y mes; día 1; importe ≥ 0 |
 
-- `needed_for` guarda qué comidas originan la línea y se rehace al regenerar.
+- `needed_for` guarda fecha, franja y título de las comidas que originan la línea, y se rehace al regenerar. Todo nulo significa reponer el mínimo.
+- Al regenerar, lo automático ya marcado se conserva y se resta: si hace falta más, se añade otra línea con la diferencia. Lo añadido a mano no se resta, porque puede ser para otra cosa.
+- El estado `completed` y los campos `actual_*`, `expires_on` y `purchased_at` se añadirán con la confirmación de compra, que es quien los usa.
 - `category_id` se copia en la compra para que recategorizar un producto no altere las estadísticas pasadas.
 - `line_total` puede ser nulo si no se conoce el precio.
 - El historial de precios es `line_total / base_quantity`; no necesita tabla propia.

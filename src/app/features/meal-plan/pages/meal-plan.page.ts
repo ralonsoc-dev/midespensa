@@ -14,6 +14,7 @@ import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
 import { Action } from '@core/errors/action';
 import { errorMessage } from '@core/errors/app-error';
 import { HouseholdContext } from '@core/household/household-context';
+import { liveResource } from '@core/household/live-resource';
 import { HouseholdsRepository } from '@features/households';
 import { CatalogRepository, Product, StockRepository } from '@features/inventory';
 import { RecipesRepository } from '@features/recipes';
@@ -122,14 +123,15 @@ export class MealPlanPage {
     return `${formatDate(days[0] ?? '')} – ${formatDate(days.at(-1) ?? '')}`;
   });
 
-  protected readonly data = resource({
+  private readonly live = liveResource({
+    tables: ['meal_plan_entries', 'inventory_lots'],
     params: () => {
       const householdId = this.context.active()?.id;
       const days = this.days();
       const [from, to] = [days[0], days.at(-1)];
       return householdId && from && to ? { householdId, from, to, today: this.today() } : undefined;
     },
-    loader: async ({ params: { householdId, from, to, today } }) => {
+    loader: async ({ householdId, from, to, today }) => {
       const [meals, needs, unconfirmed] = await Promise.all([
         this.repository.list(householdId, from, to),
         this.repository.needs(householdId, from, to),
@@ -138,6 +140,7 @@ export class MealPlanPage {
       return { meals, needs, unconfirmed };
     },
   });
+  protected readonly data = this.live.data;
   /** Recetas con sus avisos de alergias (RF-106) y cuántas personas hay en el hogar. */
   protected readonly options = resource({
     params: () => this.context.active()?.id,
