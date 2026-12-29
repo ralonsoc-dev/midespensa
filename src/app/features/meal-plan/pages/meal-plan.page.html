@@ -62,6 +62,22 @@
 <h2 class="mb-4 text-lg font-semibold first-letter:uppercase" aria-live="polite">{{ period() }}</h2>
 <app-alert class="mb-4" kind="success" [message]="saved()" />
 <app-alert class="mb-4" [message]="moving.error()" />
+@if (unconfirmed(); as pending) {
+  <p class="mb-4 rounded-xl border border-danger px-4 py-3" role="status">
+    <ng-container i18n>{pending.count, plural,
+      =1 {Hay 1 comida de un día pasado sin confirmar.}
+      other {Hay {{ pending.count }} comidas de días pasados sin confirmar.}
+    }</ng-container>
+    <ng-container i18n> Sus ingredientes no se han descontado de la despensa.</ng-container>
+    <a
+      class="ml-1 text-primary underline underline-offset-4"
+      [routerLink]="[]"
+      [queryParams]="{ vista: 'dia', fecha: pending.last }"
+      i18n
+      >Ver la última</a
+    >
+  </p>
+}
 
 @if (loadError(); as message) {
   <app-error-state [message]="message" (retry)="retry()" />
@@ -70,6 +86,8 @@
 } @else if (view() === 'dia') {
   <app-day-plan
     class="max-w-2xl"
+    [today]="today()"
+    [coverage]="coverage()"
     [date]="date()"
     [meals]="meals(date())"
     (added)="add($event)"
@@ -91,6 +109,8 @@
           >
         </h3>
         <app-day-plan
+          [today]="today()"
+          [coverage]="coverage()"
           [date]="item"
           [meals]="meals(item)"
           (added)="add($event)"
@@ -159,6 +179,20 @@
         (submitted)="copy($event)"
         (closed)="close()"
       />
+    } @else if (current.kind === 'prepare') {
+      @if (prepareError(); as message) {
+        <app-error-state [message]="message" (retry)="preparation.reload()" />
+      } @else if (!preparation.hasValue()) {
+        <app-loading-state />
+      } @else {
+        <app-prepare-form
+          [items]="preparation.value()"
+          [busy]="action.busy()"
+          [error]="action.error()"
+          (submitted)="prepare($event)"
+          (closed)="close()"
+        />
+      }
     } @else {
       @if (current.meal?.recipeId; as recipeId) {
         <p class="mb-4">
@@ -171,11 +205,32 @@
         </p>
       }
       @if (current.meal?.status === 'prepared') {
-        <p class="text-text-muted" i18n>Ya está preparada: no se puede mover ni cambiar.</p>
-        <button appButton class="mt-4" variant="secondary" type="button" (click)="close()" i18n>
-          Cerrar
-        </button>
+        <p class="text-text-muted" i18n>
+          Ya está preparada. Si la deshaces, lo descontado vuelve a tu despensa y podrás cambiarla.
+        </p>
+        <app-alert class="mt-4" [message]="action.error()" />
+        <div class="mt-4 flex flex-wrap justify-end gap-3">
+          <button
+            appButton
+            variant="danger"
+            type="button"
+            [disabled]="action.busy()"
+            (click)="revert()"
+            i18n
+          >
+            Deshacer preparación
+          </button>
+          <button appButton variant="secondary" type="button" (click)="close()" i18n>Cerrar</button>
+        </div>
       } @else {
+        @if (shortages().length) {
+          <p class="mb-4 text-danger" i18n>Te falta: {{ shortages().join(', ') }}.</p>
+        }
+        @if (current.meal?.status === 'planned' && current.meal; as meal) {
+          <button appButton class="mb-6 w-full" type="button" (click)="askPrepare(meal)" i18n>
+            Marcar como preparada
+          </button>
+        }
         <app-meal-form
           [initial]="current.initial"
           [recipes]="options.value()?.recipes ?? []"

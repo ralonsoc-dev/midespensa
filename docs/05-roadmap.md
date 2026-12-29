@@ -1,6 +1,6 @@
 # Roadmap
 
-Estado: aprobado el 28/12/2026 · fase 0 completada · fase 1 completada y probada en staging con dos personas; correo aplazado (DT-14) · fase 2 completada · fase 3 completada · fase 4 en curso
+Estado: aprobado el 28/12/2026 · fase 0 completada · fase 1 completada y probada en staging con dos personas; correo aplazado (DT-14) · fase 2 completada · fase 3 completada · fase 4 completada en local
 
 Cada fase termina en algo desplegado y utilizable, y no empieza hasta que la anterior cumple sus criterios de salida. El tamaño es relativo, no una estimación de tiempo.
 
@@ -56,8 +56,8 @@ El ciclo completo funciona al terminar la **fase 5**. Es el momento de usar la a
 ## Fase 4 · Calendario
 
 - Vistas, planificación, mover y copiar, avisos de alergias y archivado de recetas usadas. **Hecho.**
-- Motor de necesidades y disponibilidad por comida.
-- Confirmar y deshacer preparación.
+- Motor de necesidades y disponibilidad por comida. **Hecho.**
+- Confirmar y deshacer preparación. **Hecho.**
 
 **Salida:** RN-01, RN-02 y RN-14 a RN-16 probadas, incluido el ejemplo del pollo del PRD.
 

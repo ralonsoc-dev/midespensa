@@ -209,7 +209,7 @@ erDiagram
 
 Los 14 alérgenos de declaración obligatoria en la UE se guardan como códigos en `allergens`.
 
-`purchase_item_id`, `meal_plan_entry_id` y `reverses_movement_id` se añadirán con la compra (fase 5) y la preparación de comidas (fase 4), que son quienes los usan.
+`purchase_item_id` se añadirá con la compra (fase 5), que es quien lo usa. `meal_plan_entry_id` queda vacío si la comida se quita del menú después de deshacerla.
 
 En el desperdicio, `reason` es un código: `expired`, `spoiled`, `not_liked` u `other`. En el resto es texto libre y opcional.
 

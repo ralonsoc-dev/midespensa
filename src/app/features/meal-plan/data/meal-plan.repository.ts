@@ -1,7 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { AppError, unwrap } from '@core/errors/app-error';
 import { SUPABASE } from '@core/supabase/supabase.client';
+import { UnitCode } from '@shared/domain/units';
 import { Meal, MealDetails, MealType, Slot } from '../domain/meal';
+import { Need } from '../domain/preparation';
 
 @Injectable({ providedIn: 'root' })
 export class MealPlanRepository {
@@ -27,6 +29,67 @@ export class MealPlanRepository {
       servings: row.servings,
       status: row.status as Meal['status'],
     }));
+  }
+
+  /** RF-305: lo que necesita y lo que le falta a cada comida planificada desde hoy. */
+  async needs(householdId: string, from: string, to: string): Promise<Need[]> {
+    const rows = unwrap(
+      await this.supabase.rpc('meal_availability', {
+        p_household_id: householdId,
+        p_from: from,
+        p_to: to,
+      }),
+    );
+    return rows.map((row) => ({
+      mealId: row.entry_id,
+      productId: row.product_id,
+      needed: row.needed,
+      missing: row.missing,
+    }));
+  }
+
+  /** RN-16: cuántas comidas con receta quedaron sin confirmar y el día de la última. */
+  async unconfirmed(
+    householdId: string,
+    today: string,
+  ): Promise<{ count: number; last: string } | null> {
+    const { data, error, status, count } = await this.supabase
+      .from('meal_plan_entries')
+      .select('entry_date', { count: 'exact' })
+      .eq('household_id', householdId)
+      .eq('status', 'planned')
+      .not('recipe_id', 'is', null)
+      .lt('entry_date', today)
+      .order('entry_date', { ascending: false })
+      .limit(1);
+    const last = unwrap({ data, error, status })[0]?.entry_date;
+    return last ? { count: count ?? 1, last } : null;
+  }
+
+  /** RF-306: descuenta esas cantidades y marca la comida como preparada. */
+  async prepare(
+    key: string,
+    mealId: string,
+    items: readonly { productId: string; quantity: number; unit: UnitCode }[],
+    allowPartial: boolean,
+  ): Promise<void> {
+    unwrap(
+      await this.supabase.rpc('prepare_meal', {
+        p_key: key,
+        p_entry_id: mealId,
+        p_items: items.map((i) => ({
+          product_id: i.productId,
+          quantity: i.quantity,
+          unit_code: i.unit,
+        })),
+        p_allow_partial: allowPartial,
+      }),
+    );
+  }
+
+  /** RF-307 */
+  async revert(key: string, mealId: string): Promise<void> {
+    unwrap(await this.supabase.rpc('revert_meal_preparation', { p_key: key, p_entry_id: mealId }));
   }
 
   /** El identificador lo pone quien llama, así que reintentar no duplica la comida. */
