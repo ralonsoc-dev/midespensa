@@ -1,0 +1,174 @@
+<app-page-header [heading]="heading()">
+  @if (product()) {
+    <div class="flex flex-wrap gap-3">
+      <a appButton variant="secondary" routerLink="editar" i18n>Editar producto</a>
+      <a
+        appButton
+        variant="secondary"
+        routerLink="/despensa/historial"
+        [queryParams]="{ producto: id }"
+        i18n
+        >Historial</a
+      >
+    </div>
+  }
+</app-page-header>
+
+@if (loadError(); as message) {
+  <app-error-state [message]="message" (retry)="data.reload()" />
+} @else if (!data.hasValue()) {
+  <app-loading-state />
+} @else if (product(); as current) {
+  <div class="flex flex-col gap-6">
+    @if (current.archived) {
+      <app-card>
+        <p i18n>Este producto está archivado. Recupéralo desde «Editar producto» para usarlo.</p>
+      </app-card>
+    } @else if (!current.tracksInventory) {
+      <app-card>
+        <p i18n>
+          No se controla cuánto queda de este producto. Puedes cambiarlo en «Editar producto».
+        </p>
+      </app-card>
+    } @else {
+      <app-card>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p class="text-text-muted" i18n>Disponible</p>
+            <p class="text-3xl font-semibold" data-testid="available">
+              {{ quantity(current.stock.available) }}
+            </p>
+            <div class="mt-2 flex flex-wrap gap-2">
+              @if (current.low) {
+                <app-badge kind="danger">
+                  <svg lucideTriangleAlert class="size-4"></svg>
+                  <ng-container i18n
+                    >Stock bajo: mínimo {{ quantity(current.minStock) }}</ng-container
+                  >
+                </app-badge>
+              }
+              @if (current.stock.expired) {
+                <app-badge kind="danger">
+                  <svg lucideTriangleAlert class="size-4"></svg>
+                  <ng-container i18n>Caducado: {{ quantity(current.stock.expired) }}</ng-container>
+                </app-badge>
+              }
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button appButton type="button" (click)="open('add')" i18n>Añadir</button>
+            @if (data.value().lots.length) {
+              <button appButton variant="secondary" type="button" (click)="open('consume')" i18n>
+                Gastar
+              </button>
+            }
+          </div>
+        </div>
+      </app-card>
+    }
+    <app-alert kind="success" [message]="saved()" />
+
+    @if (data.value().lots.length) {
+      <section>
+        <h2 class="font-semibold" i18n>Lo que tienes</h2>
+        <p class="mb-2 text-sm text-text-muted" i18n>
+          Al gastar se usa primero lo que antes caduca.
+        </p>
+        <ul class="divide-y divide-border rounded-2xl border border-border bg-surface">
+          @for (lot of data.value().lots; track lot.id) {
+            <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+              <div [id]="'lot-' + lot.id">
+                <p class="font-medium">{{ quantity(lot.quantity) }}</p>
+                <p class="text-sm text-text-muted">
+                  @if (lot.location) {
+                    {{ lot.location }} ·
+                  }
+                  @if (lot.expiresOn) {
+                    <ng-container i18n>Caduca el {{ date(lot.expiresOn) }}</ng-container>
+                  } @else {
+                    <ng-container i18n>Sin caducidad</ng-container>
+                  }
+                </p>
+                @if (lot.status === 'expired') {
+                  <app-badge class="mt-1" kind="danger">
+                    <svg lucideTriangleAlert class="size-4"></svg>
+                    <ng-container i18n>Caducado</ng-container>
+                  </app-badge>
+                } @else if (lot.status === 'soon') {
+                  <app-badge class="mt-1" i18n>Caduca pronto</app-badge>
+                }
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  appButton
+                  variant="secondary"
+                  type="button"
+                  [attr.aria-describedby]="'lot-' + lot.id"
+                  (click)="open('adjust', lot)"
+                  i18n
+                >
+                  Ajustar
+                </button>
+                <button
+                  appButton
+                  variant="secondary"
+                  type="button"
+                  [attr.aria-describedby]="'lot-' + lot.id"
+                  (click)="open('details', lot)"
+                  i18n
+                >
+                  Cambiar
+                </button>
+                <button
+                  appButton
+                  variant="danger"
+                  type="button"
+                  [attr.aria-describedby]="'lot-' + lot.id"
+                  (click)="open('waste', lot)"
+                  i18n
+                >
+                  Tirar
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    } @else if (current.tracksInventory && !current.archived) {
+      <app-empty-state
+        [icon]="icon"
+        heading="No queda nada"
+        i18n-heading
+        message="Añade lo que tengas en casa, con su caducidad si la tiene."
+        i18n-message
+      />
+    }
+  </div>
+} @else {
+  <app-card>
+    <p i18n>Este producto no existe en el hogar activo.</p>
+    <a appButton class="mt-4" routerLink="/despensa" i18n>Volver a la despensa</a>
+  </app-card>
+}
+
+<app-dialog [heading]="dialogHeading()" (closed)="operation.set(null)">
+  @if (operation(); as current) {
+    @if (product(); as item) {
+      @if (data.hasValue()) {
+        <app-stock-form
+          [mode]="current.mode"
+          [lot]="current.lot"
+          [product]="item"
+          [locations]="locations()"
+          [today]="data.value().today"
+          [warningDays]="data.value().warningDays"
+          [hasExpired]="item.stock.expired > 0"
+          [busy]="action.busy()"
+          [error]="action.error()"
+          (submitted)="save($event)"
+          (cancelled)="close()"
+        />
+      }
+    }
+  }
+</app-dialog>

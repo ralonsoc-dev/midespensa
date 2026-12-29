@@ -42,7 +42,7 @@ El ciclo completo funciona al terminar la **fase 5**. Es el momento de usar la a
 
 - Unidades y conversiones, con casos compartidos entre SQL y TypeScript.
 - Catálogo inicial, categorías, ubicaciones y productos. **Hecho, junto con las unidades.**
-- Lotes, movimientos, consumo por caducidad, alertas e historial.
+- Lotes, movimientos, consumo por caducidad, alertas e historial. **Hecho.** La actualización en directo de los lotes llegará con el tiempo real de la fase 5.
 
 **Salida:** RN-03 a RN-09 y RN-23 probadas, incluida la concurrencia.
 

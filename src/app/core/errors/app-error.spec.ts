@@ -22,3 +22,7 @@ it('unwrap devuelve los datos o lanza', () => {
     'last_owner',
   );
 });
+
+it('sin conexión, el service worker responde 504', () => {
+  expect(() => unwrap({ data: null, error: { message: '' }, status: 504 })).toThrow('network');
+});

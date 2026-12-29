@@ -7,6 +7,7 @@ export type HouseholdRole = 'owner' | 'member';
 export interface HouseholdSummary {
   id: string;
   name: string;
+  timezone: string;
   expiryWarningDays: number;
   role: HouseholdRole;
 }
@@ -30,7 +31,7 @@ export class HouseholdContextRepository {
         .single(),
       this.supabase
         .from('household_members')
-        .select('role, households(id, name, expiry_warning_days)')
+        .select('role, households(id, name, timezone, expiry_warning_days)')
         .eq('user_id', userId)
         .order('created_at'),
     ]);
@@ -41,6 +42,7 @@ export class HouseholdContextRepository {
       households: unwrap(memberships).map(({ role, households: h }) => ({
         id: h.id,
         name: h.name,
+        timezone: h.timezone,
         expiryWarningDays: h.expiry_warning_days,
         role: role as HouseholdRole,
       })),

@@ -95,6 +95,96 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"idempotency_keys": {
+                  Row: {
+                    "created_at": string,"household_id": string,"key": string,"operation": string,"request_hash": string,"response": Json | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"household_id": string,"key": string,"operation": string,"request_hash": string,"response"?: Json | null
+                  }
+                  Update: {
+                    "created_at"?: string,"household_id"?: string,"key"?: string,"operation"?: string,"request_hash"?: string,"response"?: Json | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "idempotency_keys_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"inventory_lots": {
+                  Row: {
+                    "created_at": string,"expires_on": string | null,"household_id": string,"id": string,"location_id": string | null,"product_id": string,"quantity": number,"unit_cost": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"expires_on"?: string | null,"household_id": string,"id"?: string,"location_id"?: string | null,"product_id": string,"quantity": number,"unit_cost"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"expires_on"?: string | null,"household_id"?: string,"id"?: string,"location_id"?: string | null,"product_id"?: string,"quantity"?: number,"unit_cost"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "inventory_lots_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inventory_lots_household_id_location_id_fkey"
+      columns: ["household_id","location_id"]
+isOneToOne: false
+      referencedRelation: "storage_locations"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "inventory_lots_household_id_product_id_fkey"
+      columns: ["household_id","product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["household_id","id"]
+    }
+                  ]
+                },"inventory_movements": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"household_id": string,"id": string,"lot_id": string,"product_id": string,"quantity_delta": number,"reason": string | null,"type": string,"unit_cost": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"household_id": string,"id"?: string,"lot_id": string,"product_id": string,"quantity_delta": number,"reason"?: string | null,"type": string,"unit_cost"?: number | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"household_id"?: string,"id"?: string,"lot_id"?: string,"product_id"?: string,"quantity_delta"?: number,"reason"?: string | null,"type"?: string,"unit_cost"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "inventory_movements_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inventory_movements_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inventory_movements_household_id_lot_id_fkey"
+      columns: ["household_id","lot_id"]
+isOneToOne: false
+      referencedRelation: "inventory_lots"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "inventory_movements_household_id_product_id_fkey"
+      columns: ["household_id","product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["household_id","id"]
+    }
+                  ]
                 },"product_categories": {
                   Row: {
                     "archived_at": string | null,"created_at": string,"household_id": string,"id": string,"name": string,"sort_order": number,"updated_at": string
@@ -242,8 +332,17 @@ isOneToOne: false
             "accept_invitation":
 { Args: { "p_token": string }; Returns: string
                            },
+"add_stock":
+{ Args: { "p_expires_on"?: string,"p_key": string,"p_location_id"?: string,"p_product_id": string,"p_quantity": number,"p_total_cost"?: number,"p_unit_code": string }; Returns: Json
+                           },
+"adjust_lot":
+{ Args: { "p_key": string,"p_lot_id": string,"p_quantity": number,"p_reason"?: string,"p_unit_code": string }; Returns: Json
+                           },
 "change_member_role":
 { Args: { "p_household_id": string,"p_role": string,"p_user_id": string }; Returns: undefined
+                           },
+"consume_stock":
+{ Args: { "p_include_expired"?: boolean,"p_key": string,"p_lot_id"?: string,"p_product_id": string,"p_quantity": number,"p_reason"?: string,"p_type"?: string,"p_unit_code": string }; Returns: Json
                            },
 "create_household":
 { Args: { "p_name": string }; Returns: string
@@ -275,6 +374,9 @@ isOneToOne: false
                            },
 "revoke_invitation":
 { Args: { "p_invitation_id": string }; Returns: undefined
+                           },
+"update_lot_details":
+{ Args: { "p_expires_on"?: string,"p_location_id"?: string,"p_lot_id": string }; Returns: undefined
                            }
           }
           Enums: {

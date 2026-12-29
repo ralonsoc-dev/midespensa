@@ -16,6 +16,13 @@ const MESSAGES: Record<string, string> = {
   over_request_rate_limit: $localize`Demasiados intentos. Espera unos minutos.`,
   not_allowed: $localize`No tienes permiso para hacer esto.`,
   duplicate: $localize`Ya hay uno igual.`,
+  invalid_quantity: $localize`Esa cantidad no es válida.`,
+  unit_not_convertible: $localize`Este producto no se puede medir así. Añade antes su equivalencia.`,
+  insufficient_stock: $localize`No hay tanta cantidad disponible.`,
+  product_not_tracked: $localize`Este producto está archivado o no controla sus existencias.`,
+  product_has_stock: $localize`Todavía quedan existencias. Gástalas o ajústalas a cero antes.`,
+  unit_locked: $localize`Ya tiene movimientos: no se puede pasar a otra clase de medida.`,
+  key_reused: $localize`Esta operación ya se había guardado. Cierra y revisa las existencias.`,
   last_owner: $localize`El hogar se quedaría sin propietario. Nombra antes a otra persona o elimina el hogar.`,
   member_not_found: $localize`Esa persona ya no forma parte del hogar.`,
   invitation_invalid: $localize`Esta invitación no es válida o se ha anulado. Pide un enlace nuevo.`,
@@ -51,7 +58,13 @@ export function toAppError(error: BackendError): AppError {
 }
 
 /** Devuelve los datos de una respuesta de Supabase o lanza su error. */
-export function unwrap<T>(result: { data: T; error: BackendError | null }): NonNullable<T> {
+export function unwrap<T>(result: {
+  data: T;
+  error: BackendError | null;
+  status?: number;
+}): NonNullable<T> {
+  // Sin conexión, el service worker responde 504 en lugar de hacer fallar la petición.
+  if (result.error && result.status === 504) throw new AppError('network');
   if (result.error) throw toAppError(result.error);
   return result.data as NonNullable<T>;
 }

@@ -109,6 +109,7 @@ export class ProductPage {
         : { kind: 'integer', message: $localize`Escribe un número entero de días.` },
     );
   });
+  protected readonly back = this.id ? `/despensa/productos/${this.id}` : '/despensa';
   protected readonly heading = this.id ? $localize`Editar producto` : $localize`Nuevo producto`;
   protected readonly minStockLabel = computed(() => {
     const { symbol } = UNITS[this.form.displayUnit().value() as UnitCode];
@@ -132,7 +133,7 @@ export class ProductPage {
           ? this.repository.updateProduct(this.id, details)
           : this.repository.createProduct(householdId, details),
       );
-      if (saved) await this.router.navigateByUrl('/despensa');
+      if (saved) await this.router.navigateByUrl(this.back);
     });
   }
 

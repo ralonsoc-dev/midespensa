@@ -31,7 +31,7 @@ let nextId = 0;
 })
 export class TextField implements FormValueControl<string> {
   readonly label = input.required<string>();
-  readonly type = input<'text' | 'email' | 'password'>('text');
+  readonly type = input<'text' | 'email' | 'password' | 'date'>('text');
   readonly autocomplete = input('off');
   readonly hint = input('');
 

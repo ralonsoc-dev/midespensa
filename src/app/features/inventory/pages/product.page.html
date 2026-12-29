@@ -102,7 +102,7 @@
     <app-alert [message]="action.error()" />
     <div class="flex flex-wrap gap-3">
       <button appButton type="submit" [disabled]="action.busy()" i18n>Guardar</button>
-      <a appButton variant="secondary" routerLink="/despensa" i18n>Cancelar</a>
+      <a appButton variant="secondary" [routerLink]="back" i18n>Cancelar</a>
       @if (product(); as current) {
         <button
           appButton

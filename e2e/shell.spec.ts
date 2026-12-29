@@ -8,6 +8,7 @@ const ROUTES = [
   'compra',
   'despensa',
   'despensa/productos/nuevo',
+  'despensa/historial',
   'recetas',
   'gastos',
   'ajustes',

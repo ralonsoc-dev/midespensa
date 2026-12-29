@@ -54,6 +54,13 @@ export function convertQuantity(
   return (base * sourceGrams) / targetGrams / target.factor;
 }
 
+/** Unidades en las que se puede escribir una cantidad del producto. */
+export function convertibleUnits(unit: UnitCode, equivalences: Equivalences): UnitCode[] {
+  return (Object.keys(UNITS) as UnitCode[]).filter(
+    (code) => convertQuantity(1, code, unit, equivalences) !== null,
+  );
+}
+
 /** Muestra una cantidad guardada en unidad base, por ejemplo 1500 g como «1,5 kg». */
 export function formatQuantity(quantity: number, unit: UnitCode): string {
   const value = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 3 }).format(
