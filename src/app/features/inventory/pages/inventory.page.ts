@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LucideChevronRight, LucideRefrigerator, LucideTriangleAlert } from '@lucide/angular';
 import { errorMessage } from '@core/errors/app-error';
 import { HouseholdContext } from '@core/household/household-context';
@@ -16,7 +16,7 @@ import { PageHeader } from '@shared/ui/page-header';
 import { CatalogRepository } from '../data/catalog.repository';
 import { StockRepository } from '../data/stock.repository';
 import { groupByCategory } from '../domain/product';
-import { StockFilter, inFilter, withStock } from '../domain/stock';
+import { StockFilter, filterFrom, inFilter, withStock } from '../domain/stock';
 
 @Component({
   selector: 'app-inventory-page',
@@ -143,7 +143,9 @@ export class InventoryPage {
   protected readonly quantity = formatQuantity;
   protected readonly date = formatDate;
   protected readonly query = signal('');
-  protected readonly filter = signal<StockFilter>('all');
+  protected readonly filter = signal<StockFilter>(
+    filterFrom(inject(ActivatedRoute).snapshot.queryParamMap.get('mostrar')),
+  );
 
   protected readonly catalog = liveResource({
     tables: ['inventory_lots'],

@@ -79,11 +79,16 @@ export class HouseholdPage {
     return error ? errorMessage(error) : null;
   });
 
+  /** Recargar el hogar sin cambios no borra lo que se está escribiendo. */
+  private readonly savedSettings = computed(
+    () => {
+      const active = this.context.active();
+      return { id: active?.id, name: active?.name ?? '', days: active?.expiryWarningDays ?? 3 };
+    },
+    { equal: (a, b) => a.id === b.id && a.name === b.name && a.days === b.days },
+  );
   protected readonly settingsForm = form(
-    linkedSignal(() => ({
-      name: this.context.active()?.name ?? '',
-      days: this.context.active()?.expiryWarningDays ?? 3,
-    })),
+    linkedSignal(() => ({ name: this.savedSettings().name, days: this.savedSettings().days })),
     (path) => {
       required(path.name, { message: $localize`Escribe un nombre.` });
       maxLength(path.name, 60, { message: $localize`Usa 60 caracteres como máximo.` });

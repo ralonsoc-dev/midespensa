@@ -1,5 +1,5 @@
 import { Place, Product } from '@features/inventory';
-import { drafts, unitemized } from './purchase';
+import { drafts, unitemized, unlisted } from './purchase';
 import { ShoppingItem } from './shopping-list';
 
 const item = (over: Partial<ShoppingItem>): ShoppingItem => ({
@@ -83,6 +83,19 @@ it('solo incluye lo marcado y sin comprar, y distingue lo que no entra en la des
     ['agua', false, null, 'g'],
     ['arroz', true, 1, 'kg'],
     ['pilas', false, null, ''],
+  ]);
+});
+
+it('RF-702: propone igual lo que no viene de una lista', () => {
+  const lines = [
+    unlisted('1', { productId: 'arroz', description: null }),
+    unlisted('2', { productId: null, description: 'pilas' }),
+  ];
+  expect(
+    drafts(lines, [product('arroz', { shelfLifeDays: 30 })], places, '2027-01-01'),
+  ).toMatchObject([
+    { itemId: '1', productId: 'arroz', stocked: true, unit: 'g', expiresOn: '2027-01-31' },
+    { itemId: '2', productId: null, name: 'pilas', stocked: false, needed: '' },
   ]);
 });
 

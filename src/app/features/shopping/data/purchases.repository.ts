@@ -8,14 +8,20 @@ export interface PurchaseRequest {
   store: string;
   date: string;
   total: number;
-  lines: {
-    itemId: string;
-    quantity: number | null;
-    unit: string;
-    price: number | null;
-    locationId: string;
-    expiresOn: string;
-  }[];
+  lines: PurchaseRequestLine[];
+}
+
+export interface PurchaseRequestLine {
+  itemId: string;
+  quantity: number | null;
+  unit: string;
+  price: number | null;
+  locationId: string;
+  expiresOn: string;
+}
+
+export interface PurchaseChanges extends Omit<PurchaseRequest, 'lines'> {
+  lines: { id: string; price: number | null }[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -31,17 +37,47 @@ export class PurchasesRepository {
         p_store_name: purchase.store.trim(),
         p_purchased_on: purchase.date,
         p_total: purchase.total,
+        p_items: purchase.lines.map((line) => ({ item_id: line.itemId, ...toItem(line) })),
+      }),
+    );
+    return (result as { purchase_id: string }).purchase_id;
+  }
+
+  /** RF-702: sin lista. Sin líneas, solo anota el gasto. */
+  async register(
+    key: string,
+    householdId: string,
+    purchase: Omit<PurchaseRequest, 'lines'> & {
+      lines: (PurchaseRequestLine & { productId: string | null; name: string })[];
+    },
+  ): Promise<string> {
+    const result = unwrap(
+      await this.supabase.rpc('register_purchase', {
+        p_key: key,
+        p_household_id: householdId,
+        p_store_name: purchase.store.trim(),
+        p_purchased_on: purchase.date,
+        p_total: purchase.total,
         p_items: purchase.lines.map((line) => ({
-          item_id: line.itemId,
-          quantity: line.quantity,
-          unit_code: line.quantity === null ? null : line.unit,
-          line_total: line.price,
-          location_id: line.locationId || null,
-          expires_on: line.expiresOn || null,
+          ...(line.productId ? { product_id: line.productId } : { description: line.name }),
+          ...toItem(line),
         })),
       }),
     );
     return (result as { purchase_id: string }).purchase_id;
+  }
+
+  /** RF-707. Las cantidades no cambian aquí: se ajustan en la despensa. */
+  async update(id: string, changes: PurchaseChanges): Promise<void> {
+    unwrap(
+      await this.supabase.rpc('update_purchase', {
+        p_purchase_id: id,
+        p_store_name: changes.store.trim(),
+        p_purchased_on: changes.date,
+        p_total: changes.total,
+        p_prices: changes.lines.map((line) => ({ id: line.id, line_total: line.price })),
+      }),
+    );
   }
 
   /** De la más reciente a la más antigua. */
@@ -118,4 +154,14 @@ export class PurchasesRepository {
     const names = new Set(rows.flatMap((row) => row.store_name ?? []));
     return [...names].sort((a, b) => a.localeCompare(b, 'es'));
   }
+}
+
+function toItem(line: PurchaseRequestLine) {
+  return {
+    quantity: line.quantity,
+    unit_code: line.quantity === null ? null : line.unit,
+    line_total: line.price,
+    location_id: line.locationId || null,
+    expires_on: line.expiresOn || null,
+  };
 }

@@ -17,6 +17,16 @@ export default [
     loadComponent: () => import('./pages/purchases.page').then((m) => m.PurchasesPage),
   },
   {
+    path: 'compras/nueva',
+    title: $localize`Registrar compra`,
+    loadComponent: () => import('./pages/confirm.page').then((m) => m.ConfirmPage),
+  },
+  {
+    path: 'compras/:id/editar',
+    title: $localize`Corregir compra`,
+    loadComponent: () => import('./pages/edit-purchase.page').then((m) => m.EditPurchasePage),
+  },
+  {
     path: 'compras/:id',
     title: $localize`Compra`,
     loadComponent: () => import('./pages/purchase.page').then((m) => m.PurchasePage),

@@ -67,6 +67,20 @@ export function withStock(
 
 export type StockFilter = 'all' | 'home' | 'low' | 'soon' | 'expired' | 'archived';
 
+/** Cómo se escriben en la dirección de la página, para enlazar a un filtro. */
+const STOCK_FILTER_PARAMS = {
+  casa: 'home',
+  bajo: 'low',
+  pronto: 'soon',
+  caducado: 'expired',
+} as const satisfies Record<string, StockFilter>;
+
+export function filterFrom(param: string | null): StockFilter {
+  return (
+    new Map<string, StockFilter>(Object.entries(STOCK_FILTER_PARAMS)).get(param ?? '') ?? 'all'
+  );
+}
+
 export function inFilter(product: StockedProduct, filter: StockFilter): boolean {
   if (product.archived) return filter === 'archived';
   const { available, expired, soon } = product.stock;

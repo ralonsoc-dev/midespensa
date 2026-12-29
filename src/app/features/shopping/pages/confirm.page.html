@@ -1,10 +1,10 @@
-<app-page-header heading="Confirmar compra" i18n-heading />
+<app-page-header [heading]="heading" />
 
 @if (loadError(); as message) {
   <app-error-state [message]="message" (retry)="data.reload()" />
 } @else if (!data.hasValue()) {
   <app-loading-state />
-} @else if (!data.value().lines.length) {
+} @else if (listed && !lines().length) {
   <p class="text-text-muted" i18n>No hay nada marcado para comprar en esta lista.</p>
   <a class="mt-4 inline-block text-primary underline underline-offset-4" [routerLink]="back" i18n
     >Volver a la lista</a
@@ -34,9 +34,26 @@
       <p class="mt-1 mb-4 text-text-muted" i18n>
         Revisa las cantidades: es lo que entrará en tu despensa. Los precios son opcionales.
       </p>
+      @if (!listed) {
+        <app-product-picker
+          class="mb-4"
+          label="Añadir un producto"
+          i18n-label
+          createLabel="Añadir"
+          i18n-createLabel
+          [products]="data.value().products"
+          (picked)="add({ productId: $event, description: null })"
+          (created)="add({ productId: null, description: $event })"
+        />
+        @if (!lines().length) {
+          <p class="text-text-muted" i18n>
+            Si solo quieres anotar el gasto, guarda la compra sin añadir productos.
+          </p>
+        }
+      }
       <ul class="flex flex-col gap-4">
         @for (row of form.lines; track row; let index = $index) {
-          @if (data.value().lines[index]; as line) {
+          @if (lines()[index]; as line) {
             <li>
               <app-card>
                 <fieldset>
@@ -85,6 +102,19 @@
                       />
                     </div>
                   }
+                  @if (!listed) {
+                    <button
+                      appButton
+                      class="mt-4"
+                      variant="secondary"
+                      type="button"
+                      [attr.aria-label]="removeLabel(line)"
+                      (click)="remove(line.itemId)"
+                      i18n
+                    >
+                      Quitar
+                    </button>
+                  }
                 </fieldset>
               </app-card>
             </li>
@@ -95,7 +125,7 @@
 
     <app-alert [message]="action.error()" />
     <div class="flex flex-wrap justify-end gap-3">
-      <a appButton variant="secondary" [routerLink]="back" i18n>Volver a la lista</a>
+      <a appButton variant="secondary" [routerLink]="back">{{ backLabel }}</a>
       <button appButton type="submit" [disabled]="action.busy()" i18n>Guardar compra</button>
     </div>
   </form>

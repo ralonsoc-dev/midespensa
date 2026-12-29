@@ -213,6 +213,12 @@ isOneToOne: false
       foreignKeyName: "inventory_movements_household_id_purchase_item_id_fkey"
       columns: ["household_id","purchase_item_id"]
 isOneToOne: false
+      referencedRelation: "product_prices"
+      referencedColumns: ["household_id","purchase_item_id"]
+    },{
+      foreignKeyName: "inventory_movements_household_id_purchase_item_id_fkey"
+      columns: ["household_id","purchase_item_id"]
+isOneToOne: false
       referencedRelation: "purchase_items"
       referencedColumns: ["household_id","id"]
     },{
@@ -682,7 +688,27 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "product_prices": {
+                  Row: {
+                    "household_id": string,"product_id": string | null,"purchase_id": string,"purchase_item_id": string,"purchased_on": string,"recency": number | null,"store_name": string | null,"unit_price": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "purchase_items_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "purchase_items_household_id_product_id_fkey"
+      columns: ["household_id","product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["household_id","id"]
+    }
+                  ]
+                }
           }
           Functions: {
             "accept_invitation":
@@ -736,6 +762,9 @@ isOneToOne: false
               "already_member": boolean,"household_name": string
             }[]
                            },
+"register_purchase":
+{ Args: { "p_household_id": string,"p_items": Json,"p_key": string,"p_purchased_on": string,"p_store_name": string,"p_total": number }; Returns: Json
+                           },
 "remove_member":
 { Args: { "p_household_id": string,"p_user_id": string }; Returns: undefined
                            },
@@ -766,6 +795,14 @@ isOneToOne: false
                            },
 "update_lot_details":
 { Args: { "p_expires_on"?: string,"p_location_id"?: string,"p_lot_id": string }; Returns: undefined
+                           },
+"update_purchase":
+{ Args: { "p_prices": Json,"p_purchase_id": string,"p_purchased_on": string,"p_store_name": string,"p_total": number }; Returns: undefined
+                           },
+"waste_by_month":
+{ Args: { "p_from": string,"p_household_id": string,"p_to": string }; Returns: {
+              "category_name": string,"display_unit_code": string,"month": string,"product_id": string,"product_name": string,"quantity": number,"reason": string,"unvalued_quantity": number,"value": number
+            }[]
                            }
           }
           Enums: {

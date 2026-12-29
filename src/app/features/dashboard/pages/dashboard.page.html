@@ -1,0 +1,185 @@
+<app-page-header heading="Inicio" i18n-heading>
+  <p class="text-text-muted first-letter:uppercase">{{ day(today()) }}</p>
+</app-page-header>
+
+@if (loadError(); as message) {
+  <app-error-state [message]="message" (retry)="data.reload()" />
+} @else if (!data.hasValue()) {
+  <app-loading-state />
+} @else if (data.value().empty) {
+  <app-first-steps />
+} @else {
+  @let summary = data.value();
+  <div class="grid gap-6 lg:grid-cols-2">
+    <app-summary-card
+      heading="Comidas de hoy"
+      i18n-heading
+      link="/menu"
+      linkLabel="Ver el menú"
+      i18n-linkLabel
+    >
+      @if (summary.meals.length) {
+        <ul class="divide-y divide-border">
+          @for (meal of summary.meals; track meal.id) {
+            <li class="flex items-center justify-between gap-3 py-2">
+              <span class="min-w-0">
+                <span class="block text-sm text-text-muted">{{ meal.type }}</span>
+                @if (meal.recipeId) {
+                  <a
+                    class="break-words underline-offset-4 hover:underline"
+                    [routerLink]="['/recetas', meal.recipeId]"
+                    >{{ meal.title }}</a
+                  >
+                } @else {
+                  <span class="break-words">{{ meal.title }}</span>
+                }
+              </span>
+              @if (meal.prepared) {
+                <app-badge class="shrink-0" i18n>Preparada</app-badge>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="text-text-muted" i18n>No hay nada planificado para hoy.</p>
+      }
+    </app-summary-card>
+
+    <app-summary-card
+      heading="Qué puedes cocinar"
+      i18n-heading
+      link="/recetas"
+      linkLabel="Ver las recetas"
+      i18n-linkLabel
+    >
+      @if (summary.suggestions.length) {
+        <ul class="divide-y divide-border">
+          @for (recipe of summary.suggestions; track recipe.id) {
+            <li class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
+              <span class="min-w-0">
+                <a
+                  class="break-words underline-offset-4 hover:underline"
+                  [routerLink]="['/recetas', recipe.id]"
+                  >{{ recipe.title }}</a
+                >
+                @if (recipe.uses; as uses) {
+                  <span class="block text-sm text-text-muted" i18n
+                    >Aprovecha {{ uses.name }}, que caduca el {{ shortDay(uses.date) }}</span
+                  >
+                }
+              </span>
+              <app-badge
+                class="shrink-0"
+                [kind]="recipe.status === 'ready' ? 'notice' : 'danger'"
+                >{{ labels[recipe.status] }}</app-badge
+              >
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="text-text-muted" i18n>
+          Guarda recetas con sus ingredientes y te sugeriremos cuáles hacer.
+        </p>
+      }
+    </app-summary-card>
+
+    <app-summary-card
+      heading="Caduca pronto"
+      i18n-heading
+      link="/despensa"
+      linkLabel="Ver la despensa"
+      i18n-linkLabel
+    >
+      @if (summary.expiring.length) {
+        <ul class="divide-y divide-border">
+          @for (product of summary.expiring; track product.id) {
+            <li>
+              <a
+                class="flex items-baseline justify-between gap-3 py-2 underline-offset-4 hover:underline"
+                [routerLink]="['/despensa/productos', product.id]"
+              >
+                <span class="min-w-0 break-words">{{ product.name }}</span>
+                <span class="shrink-0 text-sm text-text-muted">{{ product.when }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+        @if (summary.moreExpiring) {
+          <a
+            class="mt-2 inline-block underline underline-offset-4"
+            routerLink="/despensa"
+            [queryParams]="{ mostrar: 'pronto' }"
+            i18n
+            >Y {{ summary.moreExpiring }} más</a
+          >
+        }
+      } @else {
+        <p class="text-text-muted" i18n>Nada caduca en los próximos días.</p>
+      }
+    </app-summary-card>
+
+    <app-summary-card
+      heading="Despensa"
+      i18n-heading
+      link="/despensa"
+      linkLabel="Ver la despensa"
+      i18n-linkLabel
+    >
+      <ul class="divide-y divide-border">
+        @for (row of summary.stock; track row.filter) {
+          <li>
+            <a
+              class="flex items-baseline justify-between gap-3 py-2 underline-offset-4 hover:underline"
+              routerLink="/despensa"
+              [queryParams]="{ mostrar: row.filter }"
+            >
+              <span>{{ row.label }}</span>
+              <span class="text-lg font-semibold tabular-nums">{{ row.count }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </app-summary-card>
+
+    <app-summary-card
+      heading="Compra pendiente"
+      i18n-heading
+      link="/compra"
+      linkLabel="Ver las listas"
+      i18n-linkLabel
+    >
+      @if (summary.lists.length) {
+        <ul class="divide-y divide-border">
+          @for (list of summary.lists; track list.id) {
+            <li>
+              <a
+                class="flex items-baseline justify-between gap-3 py-2 underline-offset-4 hover:underline"
+                [routerLink]="['/compra', list.id]"
+              >
+                <span class="min-w-0 break-words">{{ list.name }}</span>
+                <span class="shrink-0 text-sm text-text-muted" i18n>{list.pending, plural,
+                  =0 {todo en el carro}
+                  =1 {falta 1 cosa}
+                  other {faltan {{ list.pending }} cosas}
+                }</span>
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="text-text-muted" i18n>No hay nada pendiente de comprar.</p>
+      }
+    </app-summary-card>
+
+    <app-summary-card
+      heading="Gasto del mes"
+      i18n-heading
+      link="/gastos"
+      linkLabel="Ver los gastos"
+      i18n-linkLabel
+    >
+      <p class="text-3xl font-semibold">{{ money(summary.spent) }}</p>
+      <p class="mt-1 text-text-muted">{{ summary.budget }}</p>
+    </app-summary-card>
+  </div>
+}
