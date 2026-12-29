@@ -44,7 +44,8 @@ interface BackendError {
 
 /** Traduce los errores de Supabase Auth y PostgREST a un AppError. */
 export function toAppError(error: BackendError): AppError {
-  if (/fetch|network/i.test(`${error.name ?? ''} ${error.message}`)) return new AppError('network');
+  if (/fetch|network|load failed/i.test(`${error.name ?? ''} ${error.message}`))
+    return new AppError('network');
   switch (error.code) {
     case 'P0001': // raise exception 'codigo'
       return new AppError(error.message);
@@ -63,8 +64,9 @@ export function unwrap<T>(result: {
   error: BackendError | null;
   status?: number;
 }): NonNullable<T> {
-  // Sin conexión, el service worker responde 504 en lugar de hacer fallar la petición.
-  if (result.error && result.status === 504) throw new AppError('network');
+  // Sin conexión, supabase-js devuelve 0 y el service worker responde 504.
+  // Se mira el código porque cada navegador describe el fallo con otras palabras.
+  if (result.error && (result.status === 0 || result.status === 504)) throw new AppError('network');
   if (result.error) throw toAppError(result.error);
   return result.data as NonNullable<T>;
 }
