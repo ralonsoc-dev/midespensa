@@ -3,6 +3,7 @@ import { AuthService } from '@core/auth/auth.service';
 import { Action } from '@core/errors/action';
 import { errorMessage } from '@core/errors/app-error';
 import { HouseholdContext } from '@core/household/household-context';
+import { ALLERGENS } from '@shared/domain/allergens';
 import { Alert } from '@shared/ui/alert';
 import { Button } from '@shared/ui/button';
 import { Card } from '@shared/ui/card';
@@ -10,7 +11,7 @@ import { ErrorState } from '@shared/ui/error-state';
 import { LoadingState } from '@shared/ui/loading-state';
 import { PageHeader } from '@shared/ui/page-header';
 import { HouseholdsRepository } from '../data/households.repository';
-import { ALLERGENS, Preference, PreferenceKind, preferenceLabel } from '../domain/preferences';
+import { Preference, PreferenceKind, preferenceLabel } from '../domain/preferences';
 
 @Component({
   selector: 'app-preferences-page',

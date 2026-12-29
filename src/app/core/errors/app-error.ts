@@ -15,7 +15,7 @@ const MESSAGES: Record<string, string> = {
   over_email_send_rate_limit: $localize`Se han enviado demasiados correos. Espera unos minutos.`,
   over_request_rate_limit: $localize`Demasiados intentos. Espera unos minutos.`,
   not_allowed: $localize`No tienes permiso para hacer esto.`,
-  duplicate: $localize`Ya está añadido.`,
+  duplicate: $localize`Ya hay uno igual.`,
   last_owner: $localize`El hogar se quedaría sin propietario. Nombra antes a otra persona o elimina el hogar.`,
   member_not_found: $localize`Esa persona ya no forma parte del hogar.`,
   invitation_invalid: $localize`Esta invitación no es válida o se ha anulado. Pide un enlace nuevo.`,

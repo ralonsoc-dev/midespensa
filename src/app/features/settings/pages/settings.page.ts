@@ -82,6 +82,7 @@ export class SettingsPage {
   protected readonly links = [
     { path: 'hogar', label: $localize`Hogar` },
     { path: 'preferencias', label: $localize`Preferencias alimentarias` },
+    { path: 'categorias', label: $localize`Categorías y ubicaciones` },
     { path: 'cuenta', label: $localize`Cuenta` },
   ];
   protected readonly options: readonly { value: ThemePreference; label: string }[] = [

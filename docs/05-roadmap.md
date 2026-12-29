@@ -41,7 +41,7 @@ El ciclo completo funciona al terminar la **fase 5**. Es el momento de usar la a
 ## Fase 2 · Inventario
 
 - Unidades y conversiones, con casos compartidos entre SQL y TypeScript.
-- Catálogo inicial, categorías, ubicaciones y productos.
+- Catálogo inicial, categorías, ubicaciones y productos. **Hecho, junto con las unidades.**
 - Lotes, movimientos, consumo por caducidad, alertas e historial.
 
 **Salida:** RN-03 a RN-09 y RN-23 probadas, incluida la concurrencia.
