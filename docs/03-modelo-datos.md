@@ -164,9 +164,8 @@ erDiagram
     numeric line_total
   }
   budgets {
-    uuid id PK
-    uuid household_id FK
-    date month
+    uuid household_id PK
+    date month PK
     numeric amount
   }
 ```
@@ -238,6 +237,7 @@ La semana no se guarda: se calcula a partir de la fecha (DT-17).
 | `purchase_items` | `purchase_id`, `product_id`, `description`, `category_id`, `shopping_list_item_id`, `quantity`, `unit_code`, `base_quantity`, `line_total` | `shopping_list_item_id` único; cantidades > 0; importe ≥ 0 |
 | `budgets` | `month`, `amount` | Único por hogar y mes; día 1; importe ≥ 0 |
 
+- Un presupuesto vale también para los meses siguientes hasta que haya otro. La clave primaria es el hogar y el mes.
 - `needed_for` guarda fecha, franja y título de las comidas que originan la línea, y se rehace al regenerar. Todo nulo significa reponer el mínimo.
 - Al regenerar, lo automático ya marcado se conserva y se resta: si hace falta más, se añade otra línea con la diferencia. Lo añadido a mano no se resta, porque puede ser para otra cosa.
 - `actual_price` y `line_total` son de la línea entera, no de cada unidad.
