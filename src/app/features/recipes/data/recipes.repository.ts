@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { unwrap } from '@core/errors/app-error';
+import { AppError, unwrap } from '@core/errors/app-error';
 import { SUPABASE } from '@core/supabase/supabase.client';
 import { UnitCode } from '@shared/domain/units';
 import { Ingredient, Recipe, RecipeSummary } from '../domain/recipe';
@@ -7,7 +7,7 @@ import { Ingredient, Recipe, RecipeSummary } from '../domain/recipe';
 const BUCKET = 'recipe-photos';
 const HOUR = 3600;
 const SUMMARY =
-  'id, title, photo_path, servings, prep_minutes, cook_minutes, tags, recipe_favorites(user_id), recipe_ingredients(product_id, quantity, unit_code, is_optional, note, position)';
+  'id, title, photo_path, servings, prep_minutes, cook_minutes, tags, archived_at, recipe_favorites(user_id), recipe_ingredients(product_id, quantity, unit_code, is_optional, note, position)';
 
 interface SummaryRow {
   id: string;
@@ -17,6 +17,7 @@ interface SummaryRow {
   prep_minutes: number | null;
   cook_minutes: number | null;
   tags: string[];
+  archived_at: string | null;
   recipe_favorites: unknown[];
   recipe_ingredients: {
     product_id: string;
@@ -64,7 +65,7 @@ export class RecipesRepository {
   }
 
   /** Crea o sustituye la receta entera; repetirlo no la duplica. */
-  async save(householdId: string, recipe: Omit<Recipe, 'favorite'>): Promise<void> {
+  async save(householdId: string, recipe: Omit<Recipe, 'favorite' | 'archived'>): Promise<void> {
     unwrap(
       await this.supabase.rpc('save_recipe', {
         p_household_id: householdId,
@@ -93,9 +94,24 @@ export class RecipesRepository {
     );
   }
 
+  /** Una receta que está en el menú no se puede borrar: se archiva y conserva la foto. */
   async delete(recipe: Pick<Recipe, 'id' | 'photoPath'>): Promise<void> {
-    unwrap(await this.supabase.from('recipes').delete().eq('id', recipe.id));
+    try {
+      unwrap(await this.supabase.from('recipes').delete().eq('id', recipe.id));
+    } catch (error) {
+      if (error instanceof AppError && error.code === '23503') return this.archive(recipe.id, true);
+      throw error;
+    }
     if (recipe.photoPath) await this.removePhoto(recipe.photoPath);
+  }
+
+  async archive(id: string, archived: boolean): Promise<void> {
+    unwrap(
+      await this.supabase
+        .from('recipes')
+        .update({ archived_at: archived ? new Date().toISOString() : null })
+        .eq('id', id),
+    );
   }
 
   async setFavorite(householdId: string, recipeId: string, favorite: boolean): Promise<void> {
@@ -152,6 +168,7 @@ function toSummary(row: SummaryRow): RecipeSummary {
     cookMinutes: row.cook_minutes,
     tags: row.tags,
     favorite: row.recipe_favorites.length > 0,
+    archived: row.archived_at !== null,
     ingredients: [...row.recipe_ingredients]
       .sort((a, b) => a.position - b.position)
       .map((i): Ingredient => ({

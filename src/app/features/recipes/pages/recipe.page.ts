@@ -148,6 +148,10 @@ export class RecipePage {
     this.diners.set(diners);
   }
 
+  protected async restore(): Promise<void> {
+    if (await this.action.run(() => this.repository.archive(this.id, false))) this.data.reload();
+  }
+
   protected askRemoval(): void {
     this.removal.error.set(null);
     this.dialog().open();

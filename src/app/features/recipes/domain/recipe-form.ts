@@ -26,7 +26,7 @@ export interface RecipeForm {
   steps: StepRow[];
 }
 
-type Content = Omit<Recipe, 'id' | 'favorite' | 'photoPath'>;
+type Content = Omit<Recipe, 'id' | 'favorite' | 'archived' | 'photoPath'>;
 
 /** Una fila sin cantidad conserva una unidad por si luego se escribe. */
 export function toRecipeForm(
