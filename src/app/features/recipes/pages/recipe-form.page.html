@@ -1,0 +1,245 @@
+<app-page-header [heading]="heading" />
+
+@if (loadError(); as message) {
+  <app-error-state [message]="message" (retry)="data.reload()" />
+} @else if (!data.hasValue()) {
+  <app-loading-state />
+} @else if (notFound()) {
+  <app-card>
+    <p i18n>Esta receta no existe en el hogar activo.</p>
+    <a appButton class="mt-4" routerLink="/recetas" i18n>Volver a las recetas</a>
+  </app-card>
+} @else {
+  <form class="flex flex-col gap-6" novalidate (submit)="save($event)">
+    <app-card>
+      <div class="flex flex-col gap-4">
+        <app-text-field [formField]="form.title" label="Título" i18n-label />
+        <app-textarea-field
+          [formField]="form.description"
+          label="Descripción (opcional)"
+          i18n-label
+        />
+        <div class="grid items-start gap-4 sm:grid-cols-3">
+          <app-number-field [formField]="form.servings" label="Raciones" i18n-label />
+          <app-number-field [formField]="form.prepMinutes" label="Preparación (min)" i18n-label />
+          <app-number-field [formField]="form.cookMinutes" label="Cocción (min)" i18n-label />
+        </div>
+        <app-text-field
+          [formField]="form.tags"
+          label="Etiquetas (opcional)"
+          i18n-label
+          hint="Separadas por comas: cena, rápida, vegetariana."
+          i18n-hint
+        />
+      </div>
+    </app-card>
+
+    <app-card>
+      <h2 class="mb-4 text-lg font-semibold" i18n>Foto</h2>
+      @if (photo().url; as url) {
+        <img
+          class="mb-4 aspect-video w-full max-w-md rounded-xl object-cover"
+          alt="Foto elegida"
+          i18n-alt
+          [src]="url"
+        />
+      }
+      <div class="flex flex-wrap gap-3">
+        <button
+          appButton
+          variant="secondary"
+          type="button"
+          [disabled]="photoAction.busy()"
+          (click)="file.click()"
+        >
+          @if (photo().url) {
+            <ng-container i18n>Cambiar foto</ng-container>
+          } @else {
+            <ng-container i18n>Añadir foto</ng-container>
+          }
+        </button>
+        <input
+          #file
+          class="hidden"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          aria-label="Foto de la receta"
+          i18n-aria-label
+          (change)="pickPhoto(file)"
+        />
+        @if (photo().url) {
+          <button appButton variant="secondary" type="button" (click)="removePhoto()" i18n>
+            Quitar foto
+          </button>
+        }
+      </div>
+      <app-alert class="mt-3" [message]="photoAction.error()" />
+    </app-card>
+
+    <app-card>
+      <h2 class="text-lg font-semibold" i18n>Ingredientes</h2>
+      <p class="mt-1 mb-4 text-text-muted" i18n>
+        Deja la cantidad vacía para los que van al gusto, como la sal.
+      </p>
+      <ul class="mb-4 flex flex-col gap-4">
+        @for (
+          row of form.ingredients;
+          track row;
+          let index = $index, first = $first, last = $last
+        ) {
+          <li class="rounded-xl border border-border p-4">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <span class="font-medium" [id]="'ingredient-' + index">{{
+                product(row.productId().value())?.name
+              }}</span>
+              <div class="flex gap-2">
+                <app-move-buttons
+                  [describedBy]="'ingredient-' + index"
+                  [first]="first"
+                  [last]="last"
+                  (moved)="moveIngredient(index, $event)"
+                />
+                <button
+                  appButton
+                  variant="secondary"
+                  type="button"
+                  [attr.aria-describedby]="'ingredient-' + index"
+                  (click)="removeIngredient(index)"
+                  i18n
+                >
+                  Quitar
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 items-start gap-3 sm:grid-cols-[8rem_8rem_1fr]">
+              <app-number-field [formField]="row.quantity" label="Cantidad" i18n-label />
+              <app-select-field
+                [formField]="row.unit"
+                label="Unidad"
+                i18n-label
+                [options]="unitOptions"
+              />
+              <app-text-field
+                class="col-span-2 sm:col-span-1"
+                [formField]="row.note"
+                label="Nota (opcional)"
+                i18n-label
+              />
+            </div>
+            @if (problem(row().value()).length) {
+              <div class="mt-3 flex flex-wrap items-center gap-3 text-danger" role="status">
+                <span i18n>Falta saber cuánto equivale esa unidad para este producto.</span>
+                <button
+                  appButton
+                  variant="secondary"
+                  type="button"
+                  (click)="askEquivalence(row().value())"
+                  i18n
+                >
+                  Indicar equivalencia
+                </button>
+              </div>
+            }
+            <label class="mt-2 flex min-h-11 items-center gap-3">
+              <input
+                #optional
+                type="checkbox"
+                class="size-4 accent-primary"
+                [checked]="row.optional().value()"
+                (change)="row.optional().value.set(optional.checked)"
+              />
+              <span i18n>Opcional</span>
+            </label>
+          </li>
+        }
+      </ul>
+      <app-product-picker
+        [products]="products()"
+        (picked)="addIngredient($event)"
+        (created)="open({ kind: 'product', name: $event })"
+      />
+    </app-card>
+
+    <app-card>
+      <h2 class="mb-4 text-lg font-semibold" i18n>Pasos</h2>
+      <ol class="mb-4 flex flex-col gap-4">
+        @for (step of form.steps; track step; let index = $index, first = $first, last = $last) {
+          <li class="rounded-xl border border-border p-4">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <span class="font-medium" [id]="'step-' + index" i18n>Paso {{ index + 1 }}</span>
+              <div class="flex gap-2">
+                <app-move-buttons
+                  [describedBy]="'step-' + index"
+                  [first]="first"
+                  [last]="last"
+                  (moved)="moveStep(index, $event)"
+                />
+                <button
+                  appButton
+                  variant="secondary"
+                  type="button"
+                  [attr.aria-describedby]="'step-' + index"
+                  (click)="removeStep(index)"
+                  i18n
+                >
+                  Quitar
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-col gap-3">
+              <app-textarea-field
+                [formField]="step.instruction"
+                label="Qué hay que hacer"
+                i18n-label
+              />
+              <app-number-field
+                class="max-w-48"
+                [formField]="step.minutes"
+                label="Minutos (opcional)"
+                i18n-label
+              />
+            </div>
+          </li>
+        }
+      </ol>
+      <button appButton variant="secondary" type="button" (click)="addStep()" i18n>
+        Añadir paso
+      </button>
+    </app-card>
+
+    <app-alert [message]="action.error()" />
+    <div class="flex flex-wrap gap-3">
+      <button appButton type="submit" [disabled]="action.busy() || photoAction.busy()" i18n>
+        Guardar receta
+      </button>
+      <a appButton variant="secondary" [routerLink]="back" i18n>Cancelar</a>
+    </div>
+  </form>
+
+  <app-dialog
+    [heading]="dialog()?.kind === 'equivalence' ? equivalenceHeading : productHeading"
+    (closed)="dialog.set(null)"
+  >
+    @if (dialog(); as current) {
+      @if (current.kind === 'product') {
+        <app-quick-product-form
+          [name]="current.name"
+          [categories]="categories()"
+          [busy]="dialogAction.busy()"
+          [error]="dialogAction.error()"
+          (submitted)="createProduct($event)"
+          (cancelled)="closeDialog()"
+        />
+      } @else {
+        <app-equivalence-form
+          [product]="current.product.name"
+          [missing]="current.missing"
+          [busy]="dialogAction.busy()"
+          [error]="dialogAction.error()"
+          (submitted)="saveEquivalence(current.product, $event)"
+          (cancelled)="closeDialog()"
+        />
+      }
+    }
+  </app-dialog>
+}

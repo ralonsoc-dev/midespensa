@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { unwrap } from '@core/errors/app-error';
 import { SUPABASE } from '@core/supabase/supabase.client';
-import { baseUnit } from '@shared/domain/units';
+import { Equivalences, baseUnit } from '@shared/domain/units';
 import { DisplayUnit, Place, Product, ProductDetails } from '../domain/product';
 
 const PRODUCT =
@@ -52,11 +52,24 @@ export class CatalogRepository {
     return row && toProduct(row);
   }
 
-  async createProduct(householdId: string, details: ProductDetails): Promise<void> {
+  async createProduct(householdId: string, details: ProductDetails): Promise<Product> {
+    return toProduct(
+      unwrap(
+        await this.supabase
+          .from('products')
+          .insert({ household_id: householdId, ...toColumns(details) })
+          .select(PRODUCT)
+          .single(),
+      ),
+    );
+  }
+
+  async setEquivalences(id: string, { unitWeight, density }: Equivalences): Promise<void> {
     unwrap(
       await this.supabase
         .from('products')
-        .insert({ household_id: householdId, ...toColumns(details) }),
+        .update({ unit_weight_g: unitWeight, density_g_per_ml: density })
+        .eq('id', id),
     );
   }
 

@@ -34,7 +34,21 @@ export class HouseholdsRepository {
   }
 
   async delete(id: string): Promise<void> {
+    await this.deletePhotos(id);
     unwrap(await this.supabase.from('households').delete().eq('id', id));
+  }
+
+  /** El almacén de fotos no se borra en cascada, y sin hogar ya no habría permiso. */
+  private async deletePhotos(householdId: string): Promise<void> {
+    const photos = this.supabase.storage.from('recipe-photos');
+    const recipes = unwrap(await photos.list(householdId, { limit: 1000 }));
+    for (const recipe of recipes) {
+      const folder = `${householdId}/${recipe.name}`;
+      const files = unwrap(await photos.list(folder));
+      if (files.length) {
+        unwrap(await photos.remove(files.map((file) => `${folder}/${file.name}`)));
+      }
+    }
   }
 
   async leave(id: string): Promise<void> {

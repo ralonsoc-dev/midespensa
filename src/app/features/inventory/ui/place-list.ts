@@ -9,15 +9,16 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { LucideArrowDown, LucideArrowUp } from '@lucide/angular';
+import { moveItem } from '@shared/domain/lists';
 import { Button } from '@shared/ui/button';
 import { Card } from '@shared/ui/card';
+import { MoveButtons } from '@shared/ui/move-buttons';
 import { Place } from '../domain/product';
 
 /** Lista ordenable con nombre editable. Sirve para categorías y ubicaciones. */
 @Component({
   selector: 'app-place-list',
-  imports: [Button, Card, LucideArrowDown, LucideArrowUp],
+  imports: [Button, Card, MoveButtons],
   template: `
     <app-card>
       <h2 class="text-lg font-semibold">{{ heading() }}</h2>
@@ -48,32 +49,12 @@ import { Place } from '../domain/product';
               <span class="min-w-0 flex-1 basis-40" [id]="'name-' + place.id">{{
                 place.name
               }}</span>
-              <button
-                appButton
-                variant="secondary"
-                type="button"
-                aria-label="Subir"
-                i18n-aria-label
-                [id]="'up-' + place.id"
-                [attr.aria-describedby]="'name-' + place.id"
-                [disabled]="first"
-                (click)="move(place.id, -1)"
-              >
-                <svg lucideArrowUp class="size-5"></svg>
-              </button>
-              <button
-                appButton
-                variant="secondary"
-                type="button"
-                aria-label="Bajar"
-                i18n-aria-label
-                [id]="'down-' + place.id"
-                [attr.aria-describedby]="'name-' + place.id"
-                [disabled]="last"
-                (click)="move(place.id, 1)"
-              >
-                <svg lucideArrowDown class="size-5"></svg>
-              </button>
+              <app-move-buttons
+                [describedBy]="'name-' + place.id"
+                [first]="first"
+                [last]="last"
+                (moved)="move($index, $event)"
+              />
               <button
                 appButton
                 variant="secondary"
@@ -176,16 +157,8 @@ export class PlaceList {
     this.stop(place.id);
   }
 
-  protected move(id: string, step: -1 | 1): void {
-    const ids = this.active().map((p) => p.id);
-    const from = ids.indexOf(id);
-    const to = from + step;
-    ids.splice(from, 1);
-    ids.splice(to, 0, id);
-    this.reordered.emit(ids);
-    // Al llegar a un extremo, ese botón se desactiva y el foco pasa al contrario.
-    const atEdge = to === 0 || to === ids.length - 1;
-    this.focus(`${(step === -1) !== atEdge ? 'up' : 'down'}-${id}`);
+  protected move(index: number, step: -1 | 1): void {
+    this.reordered.emit(moveItem(this.active(), index, step).map((p) => p.id));
   }
 
   private focus(id: string): void {

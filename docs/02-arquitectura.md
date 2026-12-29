@@ -37,7 +37,7 @@ No hay servidor propio. El navegador habla directamente con Supabase, así que *
 |---|---|---|
 | Integridad y permisos | Restricciones, claves foráneas y RLS | Cantidad no negativa, separación entre hogares |
 | Operaciones con varios pasos o sobre stock | Funciones PostgreSQL llamadas por RPC | Preparar comida, confirmar compra, generar lista |
-| Altas y cambios sencillos | API REST con RLS | Recetas, categorías, comidas planificadas |
+| Altas y cambios sencillos | API REST con RLS | Categorías, favoritos, comidas planificadas |
 | Cálculos de presentación | TypeScript puro | Escalar raciones, mostrar 1500 g como 1,5 kg |
 | Validación de formularios | Frontend, repetida en la base de datos | Campos obligatorios, rangos |
 
@@ -122,6 +122,7 @@ Los clientes no tienen permiso de escritura directa sobre lotes, movimientos ni 
 
 | Función | Efecto |
 |---|---|
+| `save_recipe` | Crea o sustituye una receta con sus ingredientes y pasos. El cliente genera el identificador, así que repetirla no la duplica |
 | `add_stock` | Crea un lote y su movimiento de entrada |
 | `consume_stock` | Consume por caducidad, como consumo o desperdicio |
 | `adjust_lot` | Fija la cantidad real de un lote y registra la diferencia |
@@ -187,7 +188,7 @@ El calendario muestra las faltas por comida; la lista las suma por producto. As�
 - **Claves foráneas compuestas** `(household_id, id)`, de modo que un registro no pueda apuntar a datos de otro hogar aunque fallara una política.
 - **Funciones `SECURITY DEFINER`** solo donde sea imprescindible: comprueban la pertenencia, fijan `search_path = ''` y revocan la ejecución a `public` y `anon`.
 - **Claves de API:** el frontend usa solo la clave publicable (`sb_publishable_…`). La secreta no se usa en la aplicación.
-- **Fotos** en un bucket privado con rutas `{household_id}/{recipe_id}/{uuid}`, políticas por hogar y URL firmadas.
+- **Fotos** en un bucket privado con rutas `{household_id}/{recipe_id}/{uuid}`, políticas por hogar y URL firmadas de una hora. El dispositivo las reduce a JPEG, lo que también elimina sus metadatos. Se borran con la receta y antes de eliminar el hogar.
 - **Invitaciones:** el token se muestra una vez y se guarda solo su hash SHA-256.
 - **Cabeceras:** CSP restrictiva, `frame-ancestors 'none'`, `Referrer-Policy` y `Permissions-Policy`.
 - **Secretos de despliegue** de repositorio en GitHub, separados por prefijo, y producción solo se lanza a mano.

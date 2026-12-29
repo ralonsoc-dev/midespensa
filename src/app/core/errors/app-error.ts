@@ -22,6 +22,8 @@ const MESSAGES: Record<string, string> = {
   product_not_tracked: $localize`Este producto está archivado o no controla sus existencias.`,
   product_has_stock: $localize`Todavía quedan existencias. Gástalas o ajústalas a cero antes.`,
   unit_locked: $localize`Ya tiene movimientos: no se puede pasar a otra clase de medida.`,
+  equivalence_in_use: $localize`Alguna receta usa esta equivalencia. Corrígela, pero no la quites.`,
+  photo_invalid: $localize`No se ha podido leer la foto. Usa una imagen JPEG, PNG o WebP.`,
   key_reused: $localize`Esta operación ya se había guardado. Cierra y revisa las existencias.`,
   last_owner: $localize`El hogar se quedaría sin propietario. Nombra antes a otra persona o elimina el hogar.`,
   member_not_found: $localize`Esa persona ya no forma parte del hogar.`,

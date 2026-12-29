@@ -1,0 +1,179 @@
+<app-page-header [heading]="heading()">
+  @if (recipe(); as current) {
+    <button
+      appButton
+      variant="secondary"
+      type="button"
+      [attr.aria-pressed]="current.favorite"
+      [disabled]="action.busy()"
+      (click)="toggleFavorite()"
+    >
+      <svg lucideHeart class="size-5" [class.fill-current]="current.favorite"></svg>
+      <ng-container i18n>Favorita</ng-container>
+    </button>
+  }
+</app-page-header>
+
+@if (loadError(); as message) {
+  <app-error-state [message]="message" (retry)="data.reload()" />
+} @else if (!data.hasValue()) {
+  <app-loading-state />
+} @else if (recipe(); as current) {
+  <div class="flex flex-col gap-6">
+    <app-alert [message]="action.error()" />
+    @if (data.value().photo; as url) {
+      <img
+        class="aspect-video w-full max-w-2xl rounded-2xl object-cover"
+        alt="Foto de la receta"
+        i18n-alt
+        [src]="url"
+      />
+    }
+    @if (current.description) {
+      <p class="whitespace-pre-line">{{ current.description }}</p>
+    }
+    @if (current.prepMinutes !== null || current.cookMinutes !== null || current.tags.length) {
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-text-muted">
+        @if (current.prepMinutes !== null) {
+          <span i18n>Preparación: {{ minutes(current.prepMinutes) }}</span>
+        }
+        @if (current.cookMinutes !== null) {
+          <span i18n>Cocción: {{ minutes(current.cookMinutes) }}</span>
+        }
+        @for (tag of current.tags; track tag) {
+          <app-badge>{{ tag }}</app-badge>
+        }
+      </div>
+    }
+
+    <app-card>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-lg font-semibold" i18n>Ingredientes</h2>
+        <div class="flex items-center gap-2" role="group" aria-label="Comensales" i18n-aria-label>
+          <button
+            appButton
+            variant="secondary"
+            type="button"
+            aria-label="Un comensal menos"
+            i18n-aria-label
+            [disabled]="diners() <= 1"
+            (click)="setDiners(diners() - 1)"
+          >
+            <svg lucideMinus class="size-5"></svg>
+          </button>
+          <span class="min-w-24 text-center" role="status">
+            {diners(), plural, =1 {1 comensal} other {{{ diners() }} comensales}}
+          </span>
+          <button
+            appButton
+            variant="secondary"
+            type="button"
+            aria-label="Un comensal más"
+            i18n-aria-label
+            [disabled]="diners() >= maxDiners"
+            (click)="setDiners(diners() + 1)"
+          >
+            <svg lucidePlus class="size-5"></svg>
+          </button>
+        </div>
+      </div>
+      @if (current.ingredients.length) {
+        <ul class="mt-3 divide-y divide-border" data-testid="ingredients">
+          @for (ingredient of current.ingredients; track $index) {
+            <li class="flex items-baseline justify-between gap-3 py-2">
+              <span>
+                {{ product(ingredient.productId)?.name }}
+                @if (ingredient.optional) {
+                  <span class="text-text-muted" i18n>(opcional)</span>
+                }
+                @if (ingredient.note) {
+                  <span class="block text-sm text-text-muted">{{ ingredient.note }}</span>
+                }
+              </span>
+              <span class="shrink-0 font-medium">{{ amount(ingredient) }}</span>
+            </li>
+          }
+        </ul>
+        @if (allergens(); as names) {
+          <p class="mt-3 text-sm text-text-muted" i18n>
+            Alérgenos según tu catálogo: {{ names }}. Comprueba siempre las etiquetas.
+          </p>
+        }
+      } @else {
+        <p class="mt-3 text-text-muted" i18n>Todavía no tiene ingredientes.</p>
+      }
+    </app-card>
+
+    @if (availability(); as status) {
+      <app-card>
+        <h2 class="mb-2 text-lg font-semibold" i18n>Lo que tienes en casa</h2>
+        <app-badge data-testid="availability" [kind]="status === 'ready' ? 'notice' : 'danger'">
+          @if (status !== 'ready') {
+            <svg lucideTriangleAlert class="size-4"></svg>
+          }
+          {{ labels[status] }}
+        </app-badge>
+        @if (shortages().length) {
+          <ul class="mt-3 divide-y divide-border">
+            @for (item of shortages(); track item.id) {
+              <li class="flex justify-between gap-3 py-2">
+                <a
+                  class="underline-offset-4 hover:underline"
+                  [routerLink]="['/despensa/productos', item.id]"
+                  >{{ item.name }}</a
+                >
+                <span class="shrink-0" i18n>faltan {{ item.quantity }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </app-card>
+    }
+
+    @if (current.steps.length) {
+      <app-card>
+        <h2 class="mb-3 text-lg font-semibold" i18n>Pasos</h2>
+        <ol class="flex list-decimal flex-col gap-4 pl-6">
+          @for (step of current.steps; track $index) {
+            <li>
+              <p class="whitespace-pre-line">{{ step.instruction }}</p>
+              @if (step.minutes) {
+                <p class="text-sm text-text-muted">{{ minutes(step.minutes) }}</p>
+              }
+            </li>
+          }
+        </ol>
+      </app-card>
+    }
+
+    <div class="flex flex-wrap gap-3">
+      <a appButton routerLink="editar" i18n>Editar</a>
+      <a
+        appButton
+        variant="secondary"
+        routerLink="/recetas/nueva"
+        [queryParams]="{ desde: id }"
+        i18n
+        >Duplicar</a
+      >
+      <button appButton variant="danger" type="button" (click)="askRemoval()" i18n>Eliminar</button>
+    </div>
+  </div>
+} @else {
+  <app-card>
+    <p i18n>Esta receta no existe en el hogar activo.</p>
+    <a appButton class="mt-4" routerLink="/recetas" i18n>Volver a las recetas</a>
+  </app-card>
+}
+
+<app-confirm-dialog
+  heading="Eliminar la receta"
+  i18n-heading
+  message="Se borrará para todo el hogar, con su foto. No se puede deshacer."
+  i18n-message
+  confirmLabel="Eliminar"
+  i18n-confirmLabel
+  [busy]="removal.busy()"
+  [error]="removal.error()"
+  (confirmed)="remove()"
+/>
