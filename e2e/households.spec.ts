@@ -78,6 +78,31 @@ test('dos personas comparten un hogar y una tercera no ve nada', async ({ page, 
   await expect(beaPage).toHaveURL(/\/bienvenida$/);
 });
 
+test('pegar una invitación en vez de crear otro hogar', async ({ page }) => {
+  const [ana, bea] = await Promise.all([createPerson('Ana'), createPerson('Bea')]);
+  const householdId = await createHousehold(ana, 'Casa');
+  const { data } = await (
+    await apiAs(ana)
+  ).rpc('create_invitation', { p_household_id: householdId });
+  const token = data?.[0]?.token ?? '';
+
+  await signIn(page, bea);
+  await expect(page).toHaveURL(/\/bienvenida$/);
+  const link = page.getByLabel('Enlace de invitación');
+  await link.fill('Casa');
+  await page.getByRole('button', { name: 'Ver invitación' }).click();
+  await expect(page.getByText('Pega el enlace completo')).toBeVisible();
+
+  await link.fill(new URL(`/invitacion#${token}`, page.url()).href);
+  await page.getByRole('button', { name: 'Ver invitación' }).click();
+  await expect(page.getByText('Te han invitado a Casa')).toBeVisible();
+  await page.getByRole('button', { name: 'Unirme' }).click();
+  await expect(page).toHaveURL(/\/inicio$/);
+  await page.goto('/ajustes/hogar');
+  await expect(page.getByRole('listitem').filter({ hasText: 'Ana' })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Bea' })).toBeVisible();
+});
+
 test('cambiar de hogar, no dejarlo sin propietario y eliminarlo', async ({ page, isMobile }) => {
   const ana = await createPerson('Ana');
   await createHousehold(ana, 'Casa');
