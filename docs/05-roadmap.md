@@ -1,6 +1,6 @@
 # Roadmap
 
-Estado: aprobado el 28/12/2026 · fase 0 completada · fase 1 publicada en staging, pendiente del correo
+Estado: aprobado el 28/12/2026 · fase 0 completada · fase 1 completada y probada en staging con dos personas; correo aplazado (DT-14)
 
 Cada fase termina en algo desplegado y utilizable, y no empieza hasta que la anterior cumple sus criterios de salida. El tamaño es relativo, no una estimación de tiempo.
 
