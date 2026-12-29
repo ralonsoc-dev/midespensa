@@ -78,6 +78,13 @@ export function formatDay(date: string): string {
 
 const month = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
+const monthName = new Intl.DateTimeFormat('es-ES', { month: 'short', timeZone: 'UTC' });
+
+/** «ene» */
+export function formatMonthName(date: string): string {
+  return monthName.format(Date.parse(date));
+}
+
 /** «enero de 2027» */
 export function formatMonth(date: string): string {
   return month.format(Date.parse(date));

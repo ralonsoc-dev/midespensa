@@ -19,7 +19,6 @@ Versiones comprobadas en el registro de npm y en nodejs.org el 28/12/2026:
 | Vitest | 5.1.x | Admitida por `@angular/build` |
 | Playwright | 1.66.x | |
 | ESLint / angular-eslint | 10.x / 22.9.x | |
-| Chart.js | 4.6.x | Se carga solo en Gastos |
 | Iconos | `@lucide/angular` 1.96.x | `lucide-angular` está obsoleto |
 
 Las versiones se fijan con `package-lock.json`. TypeScript se actualiza solo cuando lo permita Angular.
@@ -145,3 +144,9 @@ Lo relativo a Supabase, Cloudflare y Signal Forms procede de resúmenes de búsq
 **Decisión:** un trigger por operación envía a `household:<id>` qué tabla ha cambiado, con Realtime Broadcast. No se usa la replicación de cambios de Supabase (`postgres_changes`).
 
 **Motivo:** esa replicación no filtra los borrados por hogar y manda un mensaje por fila. Con el canal, una política sobre `realtime.messages` decide quién escucha, no viajan datos y una operación de muchas filas avisa una vez por tabla.
+
+## DT-19 · Gráficas sin librería
+
+**Decisión:** las gráficas de Gastos son HTML con los colores del tema. No se usa Chart.js, previsto al principio.
+
+**Motivo:** hay una sola serie y pocas barras. Así cada barra es un enlace que funciona con teclado y lector de pantalla, sigue el tema oscuro y no suma peso. Se revisará si alguna gráfica necesita varias series o muchos puntos.

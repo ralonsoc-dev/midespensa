@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "household_invitations": {
+            "budgets": {
+                  Row: {
+                    "amount": number,"household_id": string,"month": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"household_id": string,"month": string
+                  }
+                  Update: {
+                    "amount"?: number,"household_id"?: string,"month"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "budgets_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"household_invitations": {
                   Row: {
                     "accepted_at": string | null,"accepted_by": string | null,"created_at": string,"created_by": string | null,"email": string | null,"expires_at": string,"household_id": string,"id": string,"revoked_at": string | null,"token_hash": string,"updated_at": string
                   }
@@ -733,6 +753,16 @@ isOneToOne: false
                            },
 "save_recipe":
 { Args: { "p_data": Json,"p_household_id": string,"p_id": string }; Returns: undefined
+                           },
+"spending_by_category":
+{ Args: { "p_from": string,"p_household_id": string,"p_to": string }; Returns: {
+              "category_id": string,"name": string,"total": number
+            }[]
+                           },
+"spending_by_day":
+{ Args: { "p_from": string,"p_household_id": string,"p_to": string }; Returns: {
+              "day": string,"total": number
+            }[]
                            },
 "update_lot_details":
 { Args: { "p_expires_on"?: string,"p_location_id"?: string,"p_lot_id": string }; Returns: undefined

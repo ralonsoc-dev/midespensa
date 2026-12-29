@@ -1,0 +1,149 @@
+<app-page-header heading="Gastos" i18n-heading>
+  <div class="flex flex-wrap gap-3">
+    <a appButton variant="secondary" routerLink="/compra/compras" i18n>Compras hechas</a>
+    @if (isOwner() && data.hasValue()) {
+      <button appButton variant="secondary" type="button" (click)="open()">
+        {{ budget() ? changeLabel : setLabel }}
+      </button>
+    }
+  </div>
+</app-page-header>
+
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <nav
+    class="flex rounded-xl border border-border bg-surface p-1"
+    aria-label="Vista"
+    i18n-aria-label
+  >
+    @for (option of views; track option.value) {
+      <a
+        class="grid min-h-11 place-items-center rounded-lg px-4"
+        [class]="option.value === view() ? 'bg-primary-soft font-semibold' : 'text-text-muted'"
+        [attr.aria-current]="option.value === view() ? 'true' : null"
+        [routerLink]="[]"
+        [queryParams]="{ vista: option.value, fecha: date() }"
+        >{{ option.label }}</a
+      >
+    }
+  </nav>
+  <nav class="flex items-center gap-2" aria-label="Fechas" i18n-aria-label>
+    <a
+      appButton
+      variant="secondary"
+      aria-label="Anterior"
+      i18n-aria-label
+      [routerLink]="[]"
+      [queryParams]="{ vista: view(), fecha: previous() }"
+    >
+      <svg lucideChevronLeft class="size-5"></svg>
+    </a>
+    <a
+      appButton
+      variant="secondary"
+      [routerLink]="[]"
+      [queryParams]="{ vista: view(), fecha: today() }"
+      i18n
+      >Hoy</a
+    >
+    <a
+      appButton
+      variant="secondary"
+      aria-label="Siguiente"
+      i18n-aria-label
+      [routerLink]="[]"
+      [queryParams]="{ vista: view(), fecha: next() }"
+    >
+      <svg lucideChevronRight class="size-5"></svg>
+    </a>
+  </nav>
+</div>
+
+<h2 class="mb-4 text-lg font-semibold first-letter:uppercase" aria-live="polite">
+  {{ label(period()) }}
+</h2>
+<app-alert class="mb-4" kind="success" [message]="saved()" />
+
+@if (loadError(); as message) {
+  <app-error-state [message]="message" (retry)="data.reload()" />
+} @else if (!current()) {
+  <app-loading-state />
+} @else if (current(); as current) {
+  <div class="grid items-start gap-6 lg:grid-cols-2">
+    <app-card>
+      <section aria-labelledby="total-heading">
+        <h3 id="total-heading" class="text-text-muted" i18n>Gastado</h3>
+        <p class="mt-1 text-4xl font-semibold">{{ money(current.total) }}</p>
+        @if (current.budget !== null) {
+          <div class="mt-4 h-2.5 overflow-hidden rounded-full bg-surface-muted">
+            <div
+              class="h-full rounded-full"
+              [class]="current.total > current.budget ? 'bg-danger' : 'bg-primary'"
+              [style.width.%]="used()"
+            ></div>
+          </div>
+        }
+        <p class="mt-3" [class.text-danger]="over()">{{ budgetText() }}</p>
+        @if (comparisonText(); as text) {
+          <p class="mt-1 text-text-muted">{{ text }}</p>
+        }
+      </section>
+    </app-card>
+
+    <app-card>
+      <section aria-labelledby="evolution-heading">
+        <h3 id="evolution-heading" class="mb-3 font-semibold" i18n>Evolución</h3>
+        <app-spending-chart [bars]="bars()" [view]="view()" />
+      </section>
+    </app-card>
+
+    <app-card class="lg:col-span-2">
+      <section aria-labelledby="category-heading">
+        <h3 id="category-heading" class="mb-3 font-semibold" i18n>Por categoría</h3>
+        @if (categories().length) {
+          <table class="w-full text-left">
+            <thead class="sr-only">
+              <tr>
+                <th scope="col" i18n>Categoría</th>
+                <th scope="col" i18n>Gastado</th>
+                <th scope="col" i18n>Parte del total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of categories(); track row.name) {
+                <tr>
+                  <th class="w-full py-2 pr-3 font-normal" scope="row">
+                    <span class="break-words">{{ row.name }}</span>
+                    <span
+                      class="mt-1 block h-2 rounded-r bg-primary"
+                      [style.width.%]="row.width"
+                    ></span>
+                  </th>
+                  <td class="py-2 pl-3 text-right whitespace-nowrap tabular-nums">
+                    {{ money(row.total) }}
+                  </td>
+                  <td class="py-2 pl-3 text-right text-text-muted tabular-nums">{{ row.share }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="text-text-muted" i18n>No hay compras en estas fechas.</p>
+        }
+      </section>
+    </app-card>
+  </div>
+}
+
+<app-dialog [heading]="dialogHeading()" (closed)="editing.set(false)">
+  @if (editing()) {
+    <app-budget-form
+      [amount]="budget()?.amount ?? null"
+      [own]="budget()?.month === month()"
+      [busy]="action.busy()"
+      [error]="action.error()"
+      (submitted)="save($event)"
+      (removed)="remove()"
+      (closed)="close()"
+    />
+  }
+</app-dialog>
