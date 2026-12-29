@@ -61,7 +61,8 @@ export async function signIn(page: Page, person: Person): Promise<void> {
   await page.getByLabel('Correo electrónico').fill(person.email);
   await page.getByLabel('Contraseña').fill(person.password);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page).not.toHaveURL(/\/acceso$/);
+  // Con varios navegadores a la vez, la primera carga puede acercarse a los 5 s habituales.
+  await expect(page).not.toHaveURL(/\/acceso$/, { timeout: 15_000 });
 }
 
 /** Espera el correo y devuelve la ruta del enlace que contiene. */

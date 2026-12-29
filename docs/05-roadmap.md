@@ -1,6 +1,6 @@
 # Roadmap
 
-Estado: aprobado el 28/12/2026 · fase 0 completada · fase 1 completada y probada en staging con dos personas; correo aplazado (DT-14) · fase 2 completada · fase 3 completada · fase 4 completada · fase 5 completada · fase 6 terminada en local, pendiente de publicar
+Estado: aprobado el 28/12/2026 · fase 0 completada · fase 1 completada y probada en staging con dos personas; correo aplazado (DT-14) · fase 2 completada · fase 3 completada · fase 4 completada · fase 5 completada · fase 6 terminada en local, pendiente de publicar · fase 7 en curso
 
 Cada fase termina en algo desplegado y utilizable, y no empieza hasta que la anterior cumple sus criterios de salida. El tamaño es relativo, no una estimación de tiempo.
 
@@ -81,7 +81,7 @@ El ciclo completo funciona al terminar la **fase 5**. Es el momento de usar la a
 
 ## Fase 7 · Lanzamiento
 
-- Dashboard completo, sugerencias y primeros pasos.
+- Dashboard completo, sugerencias y primeros pasos. **Hecho.**
 - Instalación en Android, iOS y escritorio.
 - Accesibilidad, rendimiento, revisión de seguridad y ensayo de restauración.
 

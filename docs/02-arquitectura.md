@@ -137,6 +137,8 @@ Los clientes no tienen permiso de escritura directa sobre lotes, movimientos ni 
 
 `spending_by_day` y `spending_by_category` suman el gasto con los permisos de quien llama. La app agrupa por semana o mes, reparte el presupuesto entre las semanas según sus días y compara un periodo en curso con los mismos días del anterior.
 
+El panel de inicio no tiene funciones propias: reúne lo que ya ofrece cada módulo por su `index.ts` y se actualiza en directo con el menú, la despensa y las listas.
+
 La vista `product_prices` calcula cada precio pagado por unidad base, y `waste_by_month` suma lo tirado por mes, producto y motivo con el coste de cada lote. También usan los permisos de quien llama. Un producto sin importe o regalado no cuenta como precio, y lo tirado sin coste conocido se devuelve aparte para mostrarlo como «sin valorar».
 
 Otras funciones cubren operaciones que también exigen atomicidad: `create_household`, `create_invitation`, `revoke_invitation`, `accept_invitation`, `change_member_role`, `remove_member`, `leave_household`, `delete_account`, `save_recipe` y `copy_meal_plan`.
