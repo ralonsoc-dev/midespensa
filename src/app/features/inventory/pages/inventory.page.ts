@@ -1,8 +1,9 @@
-import { Component, computed, inject, resource, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideChevronRight, LucideRefrigerator, LucideTriangleAlert } from '@lucide/angular';
 import { errorMessage } from '@core/errors/app-error';
 import { HouseholdContext } from '@core/household/household-context';
+import { liveResource } from '@core/household/live-resource';
 import { formatDate, todayIn } from '@shared/domain/dates';
 import { matches } from '@shared/domain/search';
 import { formatQuantity } from '@shared/domain/units';
@@ -144,9 +145,10 @@ export class InventoryPage {
   protected readonly query = signal('');
   protected readonly filter = signal<StockFilter>('all');
 
-  protected readonly catalog = resource({
+  protected readonly catalog = liveResource({
+    tables: ['inventory_lots'],
     params: () => this.context.active() ?? undefined,
-    loader: async ({ params: household }) => {
+    loader: async (household) => {
       const [products, categories, lots] = await Promise.all([
         this.repository.products(household.id),
         this.repository.places(household.id, 'categories'),
@@ -158,7 +160,7 @@ export class InventoryPage {
         categories,
       };
     },
-  });
+  }).data;
   protected readonly loadError = computed(() => {
     const error = this.catalog.error();
     return error ? errorMessage(error) : null;

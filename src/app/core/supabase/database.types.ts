@@ -441,6 +441,76 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"shopping_list_items": {
+                  Row: {
+                    "checked_at": string | null,"checked_by": string | null,"created_at": string,"description": string | null,"household_id": string,"id": string,"is_checked": boolean,"needed_for": NonNullable<Json>,"needed_quantity": number | null,"product_id": string | null,"shopping_list_id": string,"source": string,"unit_code": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"description"?: string | null,"household_id": string,"id"?: string,"is_checked"?: boolean,"needed_for"?: NonNullable<Json>,"needed_quantity"?: number | null,"product_id"?: string | null,"shopping_list_id": string,"source"?: string,"unit_code"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"description"?: string | null,"household_id"?: string,"id"?: string,"is_checked"?: boolean,"needed_for"?: NonNullable<Json>,"needed_quantity"?: number | null,"product_id"?: string | null,"shopping_list_id"?: string,"source"?: string,"unit_code"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shopping_list_items_checked_by_fkey"
+      columns: ["checked_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shopping_list_items_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shopping_list_items_household_id_product_id_fkey"
+      columns: ["household_id","product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "shopping_list_items_household_id_shopping_list_id_fkey"
+      columns: ["household_id","shopping_list_id"]
+isOneToOne: false
+      referencedRelation: "shopping_lists"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "shopping_list_items_unit_code_fkey"
+      columns: ["unit_code"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"shopping_lists": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"generated_at": string | null,"household_id": string,"id": string,"include_min_stock": boolean,"include_optional": boolean,"name": string,"period_from": string | null,"period_to": string | null,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"generated_at"?: string | null,"household_id": string,"id"?: string,"include_min_stock"?: boolean,"include_optional"?: boolean,"name": string,"period_from"?: string | null,"period_to"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"generated_at"?: string | null,"household_id"?: string,"id"?: string,"include_min_stock"?: boolean,"include_optional"?: boolean,"name"?: string,"period_from"?: string | null,"period_to"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shopping_lists_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shopping_lists_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"storage_locations": {
                   Row: {
                     "archived_at": string | null,"created_at": string,"household_id": string,"id": string,"kind": string,"name": string,"sort_order": number,"updated_at": string
@@ -529,6 +599,9 @@ isOneToOne: false
                            },
 "delete_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"generate_shopping_list":
+{ Args: { "p_from": string,"p_household_id": string,"p_include_min_stock"?: boolean,"p_include_optional"?: boolean,"p_list_id": string,"p_name": string,"p_to": string }; Returns: undefined
                            },
 "leave_household":
 { Args: { "p_household_id": string }; Returns: undefined

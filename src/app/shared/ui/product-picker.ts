@@ -4,11 +4,11 @@ import { matches } from '@shared/domain/search';
 const MAX_RESULTS = 6;
 let nextId = 0;
 
-/** Busca un producto del catálogo o propone crear uno con ese nombre (RF-503). */
+/** Busca un producto del catálogo o propone usar el texto escrito. */
 @Component({
   selector: 'app-product-picker',
   template: `
-    <label class="font-medium" [attr.for]="id" i18n>Añadir un ingrediente</label>
+    <label class="font-medium" [attr.for]="id">{{ label() }}</label>
     <input
       #field
       type="search"
@@ -33,8 +33,8 @@ let nextId = 0;
         }
         @if (!exact()) {
           <li>
-            <button type="button" [class]="option" (click)="create()" i18n>
-              Crear «{{ query().trim() }}»
+            <button type="button" [class]="option" (click)="create()">
+              {{ createLabel() }} «{{ query().trim() }}»
             </button>
           </li>
         }
@@ -45,6 +45,8 @@ let nextId = 0;
 })
 export class ProductPicker {
   readonly products = input.required<readonly { id: string; name: string; archived: boolean }[]>();
+  readonly label = input.required<string>();
+  readonly createLabel = input.required<string>();
   readonly picked = output<string>();
   readonly created = output<string>();
 

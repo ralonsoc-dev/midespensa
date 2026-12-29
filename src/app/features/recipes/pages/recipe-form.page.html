@@ -154,6 +154,10 @@
         }
       </ul>
       <app-product-picker
+        label="Añadir un ingrediente"
+        i18n-label
+        createLabel="Crear"
+        i18n-createLabel
         [products]="products()"
         (picked)="addIngredient($event)"
         (created)="open({ kind: 'product', name: $event })"

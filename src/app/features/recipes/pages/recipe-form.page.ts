@@ -35,6 +35,7 @@ import { LoadingState } from '@shared/ui/loading-state';
 import { MoveButtons } from '@shared/ui/move-buttons';
 import { NumberField } from '@shared/ui/number-field';
 import { PageHeader } from '@shared/ui/page-header';
+import { ProductPicker } from '@shared/ui/product-picker';
 import { SelectField } from '@shared/ui/select-field';
 import { TextField } from '@shared/ui/text-field';
 import { TextareaField } from '@shared/ui/textarea-field';
@@ -54,7 +55,6 @@ import {
   QuickProduct,
   QuickProductForm,
 } from '../ui/product-form';
-import { ProductPicker } from '../ui/product-picker';
 
 /** `path` es la foto ya guardada; `blob`, la elegida que se subirá al guardar. */
 interface Photo {

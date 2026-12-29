@@ -1,6 +1,6 @@
 # Roadmap
 
-Estado: aprobado el 28/12/2026 · fase 0 completada · fase 1 completada y probada en staging con dos personas; correo aplazado (DT-14) · fase 2 completada · fase 3 completada · fase 4 completada en local
+Estado: aprobado el 28/12/2026 · fase 0 completada · fase 1 completada y probada en staging con dos personas; correo aplazado (DT-14) · fase 2 completada · fase 3 completada · fase 4 completada · fase 5 en curso
 
 Cada fase termina en algo desplegado y utilizable, y no empieza hasta que la anterior cumple sus criterios de salida. El tamaño es relativo, no una estimación de tiempo.
 
@@ -42,7 +42,7 @@ El ciclo completo funciona al terminar la **fase 5**. Es el momento de usar la a
 
 - Unidades y conversiones, con casos compartidos entre SQL y TypeScript.
 - Catálogo inicial, categorías, ubicaciones y productos. **Hecho, junto con las unidades.**
-- Lotes, movimientos, consumo por caducidad, alertas e historial. **Hecho.** La actualización en directo de los lotes llegará con el tiempo real de la fase 5.
+- Lotes, movimientos, consumo por caducidad, alertas e historial. **Hecho.**
 
 **Salida:** RN-03 a RN-09 y RN-23 probadas, incluida la concurrencia.
 
@@ -63,7 +63,7 @@ El ciclo completo funciona al terminar la **fase 5**. Es el momento de usar la a
 
 ## Fase 5 · Lista de la compra
 
-- Listas manuales y automáticas, agrupación y tiempo real.
+- Listas manuales y automáticas, agrupación y tiempo real. **Hecho.** Falta anotar cantidad, precio y caducidad reales (RF-605), que llegará con la confirmación de compra.
 - Confirmación de compra e historial básico de compras.
 - Consulta sin conexión.
 

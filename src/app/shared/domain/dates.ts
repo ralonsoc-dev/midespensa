@@ -24,6 +24,17 @@ export function formatDate(date: string): string {
   return dateFormat.format(Date.parse(date));
 }
 
+const shortDay = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+
+/** «5 ene» */
+export function formatShortDay(date: string): string {
+  return shortDay.format(Date.parse(date));
+}
+
 /** Fecha real y dentro de lo que admite el calendario. */
 export function isDate(text: string | null): text is string {
   if (!text || !/^(20\d\d|2100)-\d\d-\d\d$/.test(text)) return false;

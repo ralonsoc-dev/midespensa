@@ -172,13 +172,13 @@ Hay dos protecciones independientes: la clave evita efectos por reintentos, y un
 
 ### Motor de necesidades
 
-`private.simulate_needs(hogar, desde, hasta, con_opcionales)` es una única función de lectura que usa el calendario y usará la lista:
+`private.simulate_needs(hogar, desde, hasta, con_opcionales, con_mínimo)` es una única función de lectura que usan el calendario y la lista:
 
 1. Cargar los lotes con cantidad y las comidas planificadas desde hoy hasta el final del periodo.
 2. Recorrer las comidas por fecha y franja.
 3. Para cada ingrediente, convertir a unidad base y gastar virtualmente los lotes válidos ese día, primero el que antes caduca.
 4. Anotar lo que falta en cada comida.
-5. Devolver las faltas de las comidas del periodo. El stock proyectado final se añadirá con la lista (fase 5), que lo necesita para reponer mínimos.
+5. Devolver las faltas de las comidas del periodo. Al reponer mínimos, el stock mínimo se trata como una necesidad más tras la última comida, así que se calcula sobre el stock proyectado (RN-18).
 
 El calendario muestra las faltas por comida; la lista las suma por producto. Así, las dos pantallas nunca se contradicen.
 
@@ -201,6 +201,7 @@ La sesión se guarda en el almacenamiento del navegador porque no hay servidor. 
 La app se suscribe a los cambios del hogar activo. **El evento solo indica que algo ha cambiado**; el store vuelve a leer los datos afectados, agrupando ráfagas. Es más sencillo y robusto que aplicar cada cambio a mano, sobre todo en borrados y reconexiones.
 
 - Tablas incluidas: listas, líneas, comidas planificadas y lotes.
+- Un trigger avisa por un canal privado del hogar (DT-18) y `liveResource` vuelve a leer. Si esa lectura falla, se conserva lo que se veía.
 - Al recuperar la conexión o volver a primer plano se recargan los datos.
 - Marcar una línea se refleja al momento y se deshace si el servidor lo rechaza.
 - Si dos personas editan el mismo campo, prevalece el último cambio. El stock no sigue esta regla: siempre pasa por funciones con bloqueo.
