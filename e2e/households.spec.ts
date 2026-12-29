@@ -137,10 +137,23 @@ test('cambiar de hogar, no dejarlo sin propietario y eliminarlo', async ({ page,
   await page.goto('/ajustes/hogar');
   await expect(page.getByLabel('Nombre')).toHaveValue('Playa');
 
+  // La recarga que sigue al cambio de rol llega tarde y no borra lo que se está escribiendo.
+  const typed = Promise.withResolvers<null>();
+  await page.route('**/rest/v1/household_members*', async (route) => {
+    await typed.promise;
+    await route.continue();
+  });
+  const reloaded = page.waitForResponse(
+    (r) => r.url().includes('/household_members') && r.url().includes('households'),
+  );
   await page.getByRole('button', { name: 'Pasar a miembro' }).click();
   await expect(page.getByText('El hogar se quedaría sin propietario.')).toBeVisible();
-
   await page.getByLabel('Nombre').fill('Apartamento');
+  typed.resolve(null);
+  await (await reloaded).finished();
+  await page.waitForTimeout(300);
+  await expect(page.getByLabel('Nombre')).toHaveValue('Apartamento');
+  await page.unroute('**/rest/v1/household_members*');
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText('Cambios guardados.')).toBeVisible();
 
