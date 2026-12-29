@@ -215,6 +215,12 @@ erDiagram
 
 Los 14 alérgenos de declaración obligatoria en la UE se guardan como códigos en `allergens`.
 
+`purchase_item_id`, `meal_plan_entry_id` y `reverses_movement_id` se añadirán con la compra (fase 5) y la preparación de comidas (fase 4), que son quienes los usan.
+
+En el desperdicio, `reason` es un código: `expired`, `spoiled`, `not_liked` u `other`. En el resto es texto libre y opcional.
+
+Un producto con existencias no se puede archivar ni excluir del control de stock.
+
 Un movimiento inverso conserva el tipo del original, con signo contrario. Así, el consumo y el desperdicio netos se obtienen sumando por tipo. Por eso la comprobación del signo solo se aplica cuando `reverses_movement_id` es nulo.
 
 ### Recetas y menú

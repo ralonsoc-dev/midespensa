@@ -36,7 +36,7 @@ test('RF-401: crear, buscar, editar y archivar un producto', async ({ page }) =>
 
   await expect(page).toHaveURL(/\/despensa$/);
   await search.fill('quinoa');
-  await expect(page.getByText('Mínimo: 1,5 kg')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Quinoa' })).toContainText('Stock bajo');
   const { data } = await (
     await apiAs(ana)
   )
@@ -49,6 +49,7 @@ test('RF-401: crear, buscar, editar y archivar un producto', async ({ page }) =>
 
   // El nombre no se puede repetir.
   await page.getByRole('link', { name: 'Quinoa' }).click();
+  await page.getByRole('link', { name: 'Editar producto' }).click();
   await expect(page.getByLabel('Mínimo (kg)')).toHaveValue('1.5');
   await expect(page.getByLabel('Sésamo')).toBeChecked();
   await expectAccessible(page);
@@ -61,8 +62,9 @@ test('RF-401: crear, buscar, editar y archivar un producto', async ({ page }) =>
   await expect(page).toHaveURL(/\/despensa$/);
   await search.fill('quinoa');
   await expect(page.getByRole('heading', { name: 'No hay productos' })).toBeVisible();
-  await page.getByLabel('Ver archivados').check();
+  await page.getByRole('radio', { name: 'Archivados' }).check();
   await page.getByRole('link', { name: 'Quinoa' }).click();
+  await page.getByRole('link', { name: 'Editar producto' }).click();
   await page.getByRole('button', { name: 'Recuperar' }).click();
   await search.fill('quinoa');
   await expect(page.getByRole('link', { name: 'Quinoa' })).toBeVisible();

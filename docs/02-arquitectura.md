@@ -84,8 +84,7 @@ midespensa/
 │  │  │  └─ layout/            # Sidebar y navegación inferior
 │  │  ├─ shared/
 │  │  │  ├─ ui/                # Botón, tarjeta, diálogo, estados vacíos...
-│  │  │  ├─ units/             # Conversión y formato
-│  │  │  └─ util/              # Fechas, dinero
+│  │  │  └─ domain/            # Unidades, fechas, búsqueda y alérgenos
 │  │  ├─ features/
 │  │  │  ├─ auth/
 │  │  │  ├─ households/
@@ -138,8 +137,8 @@ Otras funciones cubren operaciones que también exigen atomicidad: `create_house
 ### Contrato común de las funciones de stock
 
 1. Comprobar que `auth.uid()` pertenece al hogar.
-2. Registrar la clave de idempotencia. Si ya existe con la misma petición, devolver el resultado guardado; si la petición es distinta, dar error.
-3. Bloquear las filas afectadas con `FOR UPDATE`, siempre en el mismo orden para evitar interbloqueos.
+2. Bloquear los productos afectados con `private.lock_product`, por orden de `id` para evitar interbloqueos. Todo cambio de existencias empieza por ese bloqueo, así que dos operaciones sobre el mismo producto nunca se cruzan.
+3. Registrar la clave de idempotencia. Si ya existe con la misma petición, devolver el resultado guardado; si la petición es distinta, dar error.
 4. Validar, escribir los movimientos y actualizar los lotes.
 5. Guardar el resultado. Cualquier fallo revierte todo, incluida la clave.
 
@@ -235,8 +234,7 @@ El contraste definitivo se comprobará al construir los componentes en la fase 0
 |---|---|---|
 | Unitarias | Vitest | Dominio, stores y componentes con lógica |
 | Base de datos | pgTAP | RLS, restricciones, funciones y conversiones |
-| Integración | Vitest con Supabase local | Repositorios y concurrencia real con varias conexiones |
-| Extremo a extremo | Playwright y axe | Recorridos principales y accesibilidad |
+| Extremo a extremo | Playwright y axe, con Supabase local | Recorridos principales, accesibilidad y concurrencia real con varias peticiones a la vez |
 
 Pruebas que no pueden faltar:
 

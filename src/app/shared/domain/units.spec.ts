@@ -1,5 +1,12 @@
 import fixture from '../../../../supabase/tests/unit-conversions.json';
-import { UNITS, UnitCode, baseUnit, convertQuantity, formatQuantity } from './units';
+import {
+  UNITS,
+  UnitCode,
+  baseUnit,
+  convertQuantity,
+  convertibleUnits,
+  formatQuantity,
+} from './units';
 
 it('las unidades coinciden con las de la base de datos', () => {
   const units = Object.entries(UNITS).map(([code, u]) => ({
@@ -21,6 +28,11 @@ it.each(fixture.conversions)(
     else expect(result).toBeCloseTo(expected, 3);
   },
 );
+
+it('ofrece solo las unidades convertibles', () => {
+  expect(convertibleUnits('g', { unitWeight: null, density: null })).toEqual(['g', 'kg']);
+  expect(convertibleUnits('unit', { unitWeight: 150, density: null })).toEqual(['g', 'kg', 'unit']);
+});
 
 it('muestra las cantidades en la unidad elegida', () => {
   expect(formatQuantity(1500, 'kg')).toBe('1,5 kg');

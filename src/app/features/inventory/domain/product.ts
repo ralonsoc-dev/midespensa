@@ -89,18 +89,18 @@ export function fromForm(form: ProductForm): ProductDetails {
   };
 }
 
-export interface ProductGroup {
+export interface ProductGroup<T extends Product> {
   id: string;
   name: string;
-  products: Product[];
+  products: T[];
 }
 
 /** Agrupa por categoría en el orden del hogar; lo que no tiene categoría va al final. */
-export function groupByCategory(
-  products: readonly Product[],
+export function groupByCategory<T extends Product>(
+  products: readonly T[],
   categories: readonly Place[],
   uncategorized: string,
-): ProductGroup[] {
+): ProductGroup<T>[] {
   const known = new Set(categories.map((c) => c.id));
   return [
     ...categories.map((c) => ({

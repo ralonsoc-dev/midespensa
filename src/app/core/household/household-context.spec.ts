@@ -8,6 +8,7 @@ const household = (id: string, role: 'owner' | 'member') => ({
   id,
   name: id,
   role,
+  timezone: 'Europe/Madrid',
   expiryWarningDays: 3,
 });
 
