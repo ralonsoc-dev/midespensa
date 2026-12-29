@@ -11,6 +11,10 @@ export interface Movement {
   /** En unidad base; negativo si resta. */
   quantity: number;
   reason: string | null;
+  /** La comida que lo gastó, si sigue en el menú. */
+  meal: string | null;
+  /** Deshace otro movimiento. */
+  reversal: boolean;
   /** null si la persona ya no está en el hogar. */
   author: string | null;
   createdAt: string;
@@ -39,7 +43,16 @@ export const WASTE_REASONS: readonly { value: string; label: string }[] = [
   { value: 'other', label: $localize`Otro motivo` },
 ];
 
-export function reasonLabel({ type, reason }: Pick<Movement, 'type' | 'reason'>): string {
+export function reasonLabel({
+  type,
+  reason,
+  meal,
+  reversal,
+}: Pick<Movement, 'type' | 'reason' | 'meal' | 'reversal'>): string {
+  if (reversal) {
+    return meal ? $localize`Deshecho: ${meal}` : $localize`Preparación deshecha`;
+  }
+  if (meal) return meal;
   const known = type === 'waste' ? WASTE_REASONS.find((r) => r.value === reason) : undefined;
   return known?.label ?? reason ?? '';
 }

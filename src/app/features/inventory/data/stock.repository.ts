@@ -119,7 +119,7 @@ export class StockRepository {
     let query = this.supabase
       .from('inventory_movements')
       .select(
-        'id, product_id, type, quantity_delta, reason, created_at, products(name, display_unit_code), profiles(display_name)',
+        'id, product_id, type, quantity_delta, reason, created_at, reverses_movement_id, products(name, display_unit_code), profiles(display_name), meal_plan_entries(title, recipes(title))',
       )
       .eq('household_id', householdId);
     if (filters.productId) query = query.eq('product_id', filters.productId);
@@ -137,6 +137,8 @@ export class StockRepository {
       type: row.type as MovementType,
       quantity: row.quantity_delta,
       reason: row.reason,
+      meal: row.meal_plan_entries?.title ?? row.meal_plan_entries?.recipes?.title ?? null,
+      reversal: row.reverses_movement_id !== null,
       author: row.profiles?.display_name ?? null,
       createdAt: row.created_at,
     }));

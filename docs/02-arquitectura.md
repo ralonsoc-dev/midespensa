@@ -127,7 +127,8 @@ Los clientes no tienen permiso de escritura directa sobre lotes, movimientos ni 
 | `consume_stock` | Consume por caducidad, como consumo o desperdicio |
 | `adjust_lot` | Fija la cantidad real de un lote y registra la diferencia |
 | `update_lot_details` | Cambia ubicación o caducidad, sin tocar la cantidad |
-| `prepare_meal` | Consume los ingredientes y marca la comida como preparada |
+| `meal_availability` | Solo lectura: lo que necesita y le falta a cada comida |
+| `prepare_meal` | Consume las cantidades revisadas y marca la comida como preparada. Si algo no llega, falla o, si se acepta, gasta lo que hay |
 | `revert_meal_preparation` | Crea los movimientos inversos y reabre la comida |
 | `confirm_purchase` | Crea compra, líneas, lotes y movimientos |
 | `update_purchase` | Corrige supermercado, fecha, total y precios |
@@ -138,7 +139,7 @@ Otras funciones cubren operaciones que también exigen atomicidad: `create_house
 ### Contrato común de las funciones de stock
 
 1. Comprobar que `auth.uid()` pertenece al hogar.
-2. Bloquear los productos afectados con `private.lock_product`, por orden de `id` para evitar interbloqueos. Todo cambio de existencias empieza por ese bloqueo, así que dos operaciones sobre el mismo producto nunca se cruzan.
+2. En la preparación de comidas, bloquear antes la comida. Después, bloquear los productos afectados con `private.lock_product`, por orden de `id` para evitar interbloqueos. Todo cambio de existencias empieza por ese bloqueo, así que dos operaciones sobre el mismo producto nunca se cruzan.
 3. Registrar la clave de idempotencia. Si ya existe con la misma petición, devolver el resultado guardado; si la petición es distinta, dar error.
 4. Validar, escribir los movimientos y actualizar los lotes.
 5. Guardar el resultado. Cualquier fallo revierte todo, incluida la clave.
@@ -171,13 +172,13 @@ Hay dos protecciones independientes: la clave evita efectos por reintentos, y un
 
 ### Motor de necesidades
 
-`private.simulate_needs(hogar, desde, hasta, opciones)` es una única función de lectura que usan tanto el calendario como la lista:
+`private.simulate_needs(hogar, desde, hasta, con_opcionales)` es una única función de lectura que usa el calendario y usará la lista:
 
 1. Cargar los lotes con cantidad y las comidas planificadas desde hoy hasta el final del periodo.
 2. Recorrer las comidas por fecha y franja.
 3. Para cada ingrediente, convertir a unidad base y gastar virtualmente los lotes válidos ese día, primero el que antes caduca.
 4. Anotar lo que falta en cada comida.
-5. Devolver las faltas de las comidas del periodo y el stock proyectado final.
+5. Devolver las faltas de las comidas del periodo. El stock proyectado final se añadirá con la lista (fase 5), que lo necesita para reponer mínimos.
 
 El calendario muestra las faltas por comida; la lista las suma por producto. Así, las dos pantallas nunca se contradicen.
 

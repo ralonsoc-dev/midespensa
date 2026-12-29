@@ -1,12 +1,13 @@
 import { Component, computed, input, output, signal } from '@angular/core';
-import { LucideCheck, LucidePlus } from '@lucide/angular';
+import { LucideCheck, LucidePlus, LucideTriangleAlert } from '@lucide/angular';
 import { formatDay } from '@shared/domain/dates';
 import { MEAL_TYPES, Meal, MealType, Slot } from '../domain/meal';
+import { COVERAGE_LABELS, Coverage, isUnconfirmed } from '../domain/preparation';
 
 /** Las cuatro franjas de un día. Las comidas se abren al pulsarlas o se arrastran a otra franja. */
 @Component({
   selector: 'app-day-plan',
-  imports: [LucideCheck, LucidePlus],
+  imports: [LucideCheck, LucidePlus, LucideTriangleAlert],
   template: `
     @for (slot of slots(); track slot.type) {
       <div
@@ -63,6 +64,19 @@ import { MEAL_TYPES, Meal, MealType, Slot } from '../domain/meal';
                       }
                     }
                   </span>
+                  @if (state(meal); as state) {
+                    <span
+                      class="flex items-center gap-1 text-sm"
+                      [class]="state.warn ? 'text-danger' : 'text-primary'"
+                    >
+                      @if (state.warn) {
+                        <svg lucideTriangleAlert class="size-4 shrink-0"></svg>
+                      } @else {
+                        <svg lucideCheck class="size-4 shrink-0"></svg>
+                      }
+                      {{ state.label }}
+                    </span>
+                  }
                 </button>
               </li>
             }
@@ -76,6 +90,8 @@ import { MEAL_TYPES, Meal, MealType, Slot } from '../domain/meal';
 export class DayPlan {
   readonly date = input.required<string>();
   readonly meals = input.required<readonly Meal[]>();
+  readonly today = input.required<string>();
+  readonly coverage = input.required<ReadonlyMap<string, Coverage>>();
   readonly added = output<Slot>();
   readonly opened = output<Meal>();
   readonly dropped = output<{ id: string; slot: Slot }>();
@@ -88,6 +104,14 @@ export class DayPlan {
       meals: this.meals().filter((meal) => meal.type === value),
     })),
   );
+
+  /** Solo lo planificado: qué tiene o le falta, o si se quedó sin confirmar. */
+  protected state(meal: Meal): { label: string; warn: boolean } | null {
+    if (meal.status !== 'planned') return null;
+    if (isUnconfirmed(meal, this.today())) return { label: $localize`Sin confirmar`, warn: true };
+    const coverage = this.coverage().get(meal.id);
+    return coverage ? { label: COVERAGE_LABELS[coverage], warn: coverage !== 'covered' } : null;
+  }
 
   protected addLabel(slot: string): string {
     return $localize`Añadir a ${slot}, ${formatDay(this.date())}`;

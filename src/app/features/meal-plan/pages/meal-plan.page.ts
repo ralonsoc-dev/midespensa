@@ -15,10 +15,11 @@ import { Action } from '@core/errors/action';
 import { errorMessage } from '@core/errors/app-error';
 import { HouseholdContext } from '@core/household/household-context';
 import { HouseholdsRepository } from '@features/households';
-import { CatalogRepository } from '@features/inventory';
+import { CatalogRepository, Product, StockRepository } from '@features/inventory';
 import { RecipesRepository } from '@features/recipes';
 import { ALLERGENS } from '@shared/domain/allergens';
 import { formatDate, formatDay, formatMonth, isDate, todayIn } from '@shared/domain/dates';
+import { formatQuantity } from '@shared/domain/units';
 import { Alert } from '@shared/ui/alert';
 import { Button } from '@shared/ui/button';
 import { Dialog } from '@shared/ui/dialog';
@@ -35,14 +36,23 @@ import {
   shift,
   visibleDays,
 } from '../domain/meal';
+import { Coverage, coverage, preparationItems } from '../domain/preparation';
 import { CopyForm, CopyValue } from '../ui/copy-form';
 import { DayPlan } from '../ui/day-plan';
 import { MealForm, RecipeOption } from '../ui/meal-form';
+import { PrepareForm, PrepareValue } from '../ui/prepare-form';
 
-/** `id` se fija al abrir para que reintentar no repita la operación. */
+/** `id` y `key` se fijan al abrir para que reintentar no repita la operación. */
 type OpenDialog =
-  | { kind: 'meal'; id: string; initial: MealDetails; meal: Meal | null }
+  | { kind: 'meal'; id: string; key: string; initial: MealDetails; meal: Meal | null }
+  | { kind: 'prepare'; key: string; meal: Meal }
   | { kind: 'copy'; id: string; from: string; week: boolean };
+
+interface Options {
+  recipes: RecipeOption[];
+  products: readonly Product[];
+  people: number;
+}
 
 const VIEWS: readonly { value: PlanView; label: string }[] = [
   { value: 'dia', label: $localize`Día` },
@@ -64,6 +74,7 @@ const VIEWS: readonly { value: PlanView; label: string }[] = [
     LucideChevronRight,
     MealForm,
     PageHeader,
+    PrepareForm,
     RouterLink,
   ],
   templateUrl: './meal-plan.page.html',
@@ -72,6 +83,7 @@ export class MealPlanPage {
   private readonly repository = inject(MealPlanRepository);
   private readonly recipes = inject(RecipesRepository);
   private readonly catalog = inject(CatalogRepository);
+  private readonly stock = inject(StockRepository);
   private readonly households = inject(HouseholdsRepository);
   private readonly context = inject(HouseholdContext);
   private readonly router = inject(Router);
@@ -115,16 +127,21 @@ export class MealPlanPage {
       const householdId = this.context.active()?.id;
       const days = this.days();
       const [from, to] = [days[0], days.at(-1)];
-      return householdId && from && to ? { householdId, from, to } : undefined;
+      return householdId && from && to ? { householdId, from, to, today: this.today() } : undefined;
     },
-    loader: ({ params }) => this.repository.list(params.householdId, params.from, params.to),
+    loader: async ({ params: { householdId, from, to, today } }) => {
+      const [meals, needs, unconfirmed] = await Promise.all([
+        this.repository.list(householdId, from, to),
+        this.repository.needs(householdId, from, to),
+        this.repository.unconfirmed(householdId, today),
+      ]);
+      return { meals, needs, unconfirmed };
+    },
   });
   /** Recetas con sus avisos de alergias (RF-106) y cuántas personas hay en el hogar. */
   protected readonly options = resource({
     params: () => this.context.active()?.id,
-    loader: async ({
-      params: householdId,
-    }): Promise<{ recipes: RecipeOption[]; people: number }> => {
+    loader: async ({ params: householdId }): Promise<Options> => {
       const [recipes, products, preferences, members] = await Promise.all([
         this.recipes.list(householdId),
         this.catalog.products(householdId),
@@ -143,7 +160,7 @@ export class MealPlanPage {
             preferences,
           ).map(({ userId, codes }) => warning(names.get(userId) ?? '', codes)),
         }));
-      return { recipes: options, people: members.length };
+      return { recipes: options, products, people: members.length };
     },
   });
   protected readonly loadError = computed(() => {
@@ -152,7 +169,7 @@ export class MealPlanPage {
   });
   private readonly byDay = computed(() => {
     const meals = new Map<string, Meal[]>(this.days().map((day) => [day, []]));
-    for (const meal of this.data.hasValue() ? this.data.value() : []) {
+    for (const meal of this.data.hasValue() ? this.data.value().meals : []) {
       meals.get(meal.date)?.push(meal);
     }
     return meals;
@@ -161,8 +178,71 @@ export class MealPlanPage {
     const dialog = this.dialog();
     if (dialog?.kind === 'copy')
       return dialog.week ? $localize`Copiar semana` : $localize`Copiar día`;
+    if (dialog?.kind === 'prepare') return $localize`Preparar ${dialog.meal.title}`;
     if (!dialog?.meal) return $localize`Añadir al menú`;
     return dialog.meal.status === 'prepared' ? dialog.meal.title : $localize`Cambiar comida`;
+  });
+
+  protected readonly unconfirmed = computed(() =>
+    this.data.hasValue() ? this.data.value().unconfirmed : null,
+  );
+  private readonly needs = computed(() => {
+    const needs = this.data.hasValue() ? this.data.value().needs : [];
+    return (mealId: string) => needs.filter((need) => need.mealId === mealId);
+  });
+  /** RF-305 */
+  protected readonly coverage = computed(() => {
+    const result = new Map<string, Coverage>();
+    for (const { id } of this.data.hasValue() ? this.data.value().meals : []) {
+      const covered = coverage(this.needs()(id));
+      if (covered) result.set(id, covered);
+    }
+    return result;
+  });
+  protected readonly shortages = computed(() => {
+    const dialog = this.dialog();
+    const products = this.options.hasValue() ? this.options.value().products : [];
+    if (dialog?.kind !== 'meal') return [];
+    return this.needs()(dialog.id)
+      .filter((need) => need.missing > 0)
+      .map(({ productId, missing }) => {
+        const product = products.find((p) => p.id === productId);
+        return product ? `${product.name} (${formatQuantity(missing, product.displayUnit)})` : '';
+      });
+  });
+
+  /** Lo que se descontaría de la comida que se está preparando, con la despensa de ahora. */
+  protected readonly preparation = resource({
+    params: () => {
+      const dialog = this.dialog();
+      const householdId = this.context.active()?.id;
+      return dialog?.kind === 'prepare' && householdId
+        ? { householdId, meal: dialog.meal, today: this.today() }
+        : undefined;
+    },
+    loader: async ({ params: { householdId, meal, today } }) => {
+      const [recipe, products, lots] = await Promise.all([
+        meal.recipeId ? this.recipes.get(householdId, meal.recipeId) : null,
+        this.catalog.products(householdId),
+        this.stock.lots(householdId),
+      ]);
+      // La base de datos aplica la misma fecha al descontar.
+      const validOn = meal.date < today ? meal.date : today;
+      return recipe
+        ? preparationItems(
+            recipe.ingredients,
+            recipe.servings,
+            meal.servings,
+            products,
+            lots,
+            validOn,
+          )
+        : [];
+    },
+  });
+  protected readonly prepareError = computed(() => {
+    const error = this.preparation.error();
+    return error ? errorMessage(error) : null;
   });
 
   protected meals(day: string): readonly Meal[] {
@@ -184,13 +264,38 @@ export class MealPlanPage {
     this.open({
       kind: 'meal',
       id: crypto.randomUUID(),
+      key: crypto.randomUUID(),
       initial: { ...slot, title: '', recipeId: null, servings },
       meal: null,
     });
   }
 
   protected edit(meal: Meal): void {
-    this.open({ kind: 'meal', id: meal.id, initial: meal, meal });
+    this.open({ kind: 'meal', id: meal.id, key: crypto.randomUUID(), initial: meal, meal });
+  }
+
+  protected askPrepare(meal: Meal): void {
+    this.action.error.set(null);
+    this.dialog.set({ kind: 'prepare', key: crypto.randomUUID(), meal });
+    afterNextRender(() => this.dialogRef().focusHeading(), { injector: this.injector });
+  }
+
+  protected async prepare({ items, allowPartial }: PrepareValue): Promise<void> {
+    await this.finish($localize`Preparada. Ya se ha descontado de tu despensa.`, async (dialog) => {
+      if (dialog.kind !== 'prepare') return;
+      await this.repository.prepare(dialog.key, dialog.meal.id, items, allowPartial);
+    });
+    // Si otra persona acaba de gastar algo, el formulario enseña lo que queda.
+    if (this.action.error()) this.preparation.reload();
+  }
+
+  protected revert(): Promise<void> {
+    return this.finish(
+      $localize`Preparación deshecha. Lo descontado ha vuelto a tu despensa.`,
+      async (dialog) => {
+        if (dialog.kind === 'meal') await this.repository.revert(dialog.key, dialog.id);
+      },
+    );
   }
 
   protected askCopy(): void {
@@ -237,7 +342,7 @@ export class MealPlanPage {
 
   /** RF-303: soltar una comida en otra franja. */
   protected async drop({ id, slot }: { id: string; slot: Slot }): Promise<void> {
-    const meal = this.data.value()?.find((m) => m.id === id);
+    const meal = this.data.value()?.meals.find((m) => m.id === id);
     if (!meal || (meal.date === slot.date && meal.type === slot.type)) return;
     this.saved.set(null);
     if (await this.moving.run(() => this.repository.move(id, slot))) {

@@ -27,6 +27,7 @@ const MESSAGES: Record<string, string> = {
   invalid_dates: $localize`Elige una fecha que no coincida con lo que copias.`,
   nothing_to_copy: $localize`No hay comidas que copiar.`,
   meal_locked: $localize`Esta comida ya está preparada o se ha quitado. Recarga la página.`,
+  meal_not_prepared: $localize`Esta comida ya no está preparada. Recarga la página.`,
   key_reused: $localize`Esta operación ya se había guardado. Cierra y revisa las existencias.`,
   last_owner: $localize`El hogar se quedaría sin propietario. Nombra antes a otra persona o elimina el hogar.`,
   member_not_found: $localize`Esa persona ya no forma parte del hogar.`,

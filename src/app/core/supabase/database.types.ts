@@ -149,14 +149,14 @@ isOneToOne: false
                   ]
                 },"inventory_movements": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"household_id": string,"id": string,"lot_id": string,"product_id": string,"quantity_delta": number,"reason": string | null,"type": string,"unit_cost": number | null
+                    "created_at": string,"created_by": string | null,"household_id": string,"id": string,"lot_id": string,"meal_plan_entry_id": string | null,"product_id": string,"quantity_delta": number,"reason": string | null,"reverses_movement_id": string | null,"type": string,"unit_cost": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"household_id": string,"id"?: string,"lot_id": string,"product_id": string,"quantity_delta": number,"reason"?: string | null,"type": string,"unit_cost"?: number | null
+                    "created_at"?: string,"created_by"?: string | null,"household_id": string,"id"?: string,"lot_id": string,"meal_plan_entry_id"?: string | null,"product_id": string,"quantity_delta": number,"reason"?: string | null,"reverses_movement_id"?: string | null,"type": string,"unit_cost"?: number | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"household_id"?: string,"id"?: string,"lot_id"?: string,"product_id"?: string,"quantity_delta"?: number,"reason"?: string | null,"type"?: string,"unit_cost"?: number | null
+                    "created_at"?: string,"created_by"?: string | null,"household_id"?: string,"id"?: string,"lot_id"?: string,"meal_plan_entry_id"?: string | null,"product_id"?: string,"quantity_delta"?: number,"reason"?: string | null,"reverses_movement_id"?: string | null,"type"?: string,"unit_cost"?: number | null
                   }
                   Relationships: [
                     {
@@ -178,11 +178,23 @@ isOneToOne: false
       referencedRelation: "inventory_lots"
       referencedColumns: ["household_id","id"]
     },{
+      foreignKeyName: "inventory_movements_household_id_meal_plan_entry_id_fkey"
+      columns: ["household_id","meal_plan_entry_id"]
+isOneToOne: false
+      referencedRelation: "meal_plan_entries"
+      referencedColumns: ["household_id","id"]
+    },{
       foreignKeyName: "inventory_movements_household_id_product_id_fkey"
       columns: ["household_id","product_id"]
 isOneToOne: false
       referencedRelation: "products"
       referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "inventory_movements_reverses_movement_id_fkey"
+      columns: ["reverses_movement_id"]
+isOneToOne: true
+      referencedRelation: "inventory_movements"
+      referencedColumns: ["id"]
     }
                   ]
                 },"meal_plan_entries": {
@@ -521,6 +533,14 @@ isOneToOne: false
 "leave_household":
 { Args: { "p_household_id": string }; Returns: undefined
                            },
+"meal_availability":
+{ Args: { "p_from": string,"p_household_id": string,"p_to": string }; Returns: {
+              "entry_id": string,"missing": number,"needed": number,"product_id": string
+            }[]
+                           },
+"prepare_meal":
+{ Args: { "p_allow_partial"?: boolean,"p_entry_id": string,"p_items": Json,"p_key": string }; Returns: Json
+                           },
 "preview_invitation":
 { Args: { "p_token": string }; Returns: {
               "already_member": boolean,"household_name": string
@@ -534,6 +554,9 @@ isOneToOne: false
                            },
 "reorder_locations":
 { Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"revert_meal_preparation":
+{ Args: { "p_entry_id": string,"p_key": string }; Returns: Json
                            },
 "revoke_invitation":
 { Args: { "p_invitation_id": string }; Returns: undefined
