@@ -23,6 +23,7 @@ export interface RecipeSummary {
   cookMinutes: number | null;
   tags: string[];
   favorite: boolean;
+  archived: boolean;
   ingredients: Ingredient[];
 }
 

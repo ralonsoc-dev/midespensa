@@ -185,6 +185,44 @@ isOneToOne: false
       referencedColumns: ["household_id","id"]
     }
                   ]
+                },"meal_plan_entries": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"entry_date": string,"household_id": string,"id": string,"meal_type": string,"prepared_at": string | null,"prepared_by": string | null,"recipe_id": string | null,"servings": number,"status": string,"title": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"entry_date": string,"household_id": string,"id"?: string,"meal_type": string,"prepared_at"?: string | null,"prepared_by"?: string | null,"recipe_id"?: string | null,"servings": number,"status"?: string,"title"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"entry_date"?: string,"household_id"?: string,"id"?: string,"meal_type"?: string,"prepared_at"?: string | null,"prepared_by"?: string | null,"recipe_id"?: string | null,"servings"?: number,"status"?: string,"title"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "meal_plan_entries_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "meal_plan_entries_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "meal_plan_entries_household_id_recipe_id_fkey"
+      columns: ["household_id","recipe_id"]
+isOneToOne: false
+      referencedRelation: "recipes"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "meal_plan_entries_prepared_by_fkey"
+      columns: ["prepared_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"product_categories": {
                   Row: {
                     "archived_at": string | null,"created_at": string,"household_id": string,"id": string,"name": string,"sort_order": number,"updated_at": string
@@ -367,14 +405,14 @@ isOneToOne: false
                   ]
                 },"recipes": {
                   Row: {
-                    "cook_minutes": number | null,"created_at": string,"created_by": string | null,"description": string | null,"household_id": string,"id": string,"photo_path": string | null,"prep_minutes": number | null,"servings": number,"tags": (string)[],"title": string,"updated_at": string
+                    "archived_at": string | null,"cook_minutes": number | null,"created_at": string,"created_by": string | null,"description": string | null,"household_id": string,"id": string,"photo_path": string | null,"prep_minutes": number | null,"servings": number,"tags": (string)[],"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cook_minutes"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"household_id": string,"id"?: string,"photo_path"?: string | null,"prep_minutes"?: number | null,"servings": number,"tags"?: (string)[],"title": string,"updated_at"?: string
+                    "archived_at"?: string | null,"cook_minutes"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"household_id": string,"id"?: string,"photo_path"?: string | null,"prep_minutes"?: number | null,"servings": number,"tags"?: (string)[],"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "cook_minutes"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"household_id"?: string,"id"?: string,"photo_path"?: string | null,"prep_minutes"?: number | null,"servings"?: number,"tags"?: (string)[],"title"?: string,"updated_at"?: string
+                    "archived_at"?: string | null,"cook_minutes"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"household_id"?: string,"id"?: string,"photo_path"?: string | null,"prep_minutes"?: number | null,"servings"?: number,"tags"?: (string)[],"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -465,6 +503,9 @@ isOneToOne: false
                            },
 "consume_stock":
 { Args: { "p_include_expired"?: boolean,"p_key": string,"p_lot_id"?: string,"p_product_id": string,"p_quantity": number,"p_reason"?: string,"p_type"?: string,"p_unit_code": string }; Returns: Json
+                           },
+"copy_meal_plan":
+{ Args: { "p_days": number,"p_from": string,"p_household_id": string,"p_key": string,"p_replace"?: boolean,"p_to": string }; Returns: Json
                            },
 "create_household":
 { Args: { "p_name": string }; Returns: string

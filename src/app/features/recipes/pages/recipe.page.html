@@ -21,6 +21,12 @@
 } @else if (recipe(); as current) {
   <div class="flex flex-col gap-6">
     <app-alert [message]="action.error()" />
+    @if (current.archived) {
+      <p class="flex flex-wrap items-center gap-3">
+        <app-badge i18n>Archivada</app-badge>
+        <span class="text-text-muted" i18n>No aparece en el recetario ni al planificar.</span>
+      </p>
+    }
     @if (data.value().photo; as url) {
       <img
         class="aspect-video w-full max-w-2xl rounded-2xl object-cover"
@@ -156,7 +162,22 @@
         i18n
         >Duplicar</a
       >
-      <button appButton variant="danger" type="button" (click)="askRemoval()" i18n>Eliminar</button>
+      @if (current.archived) {
+        <button
+          appButton
+          variant="secondary"
+          type="button"
+          [disabled]="action.busy()"
+          (click)="restore()"
+          i18n
+        >
+          Recuperar
+        </button>
+      } @else {
+        <button appButton variant="danger" type="button" (click)="askRemoval()" i18n>
+          Eliminar
+        </button>
+      }
     </div>
   </div>
 } @else {
@@ -169,7 +190,7 @@
 <app-confirm-dialog
   heading="Eliminar la receta"
   i18n-heading
-  message="Se borrará para todo el hogar, con su foto. No se puede deshacer."
+  message="Se borrará para todo el hogar, con su foto, y no se puede deshacer. Si alguna vez ha estado en el menú, solo se archivará."
   i18n-message
   confirmLabel="Eliminar"
   i18n-confirmLabel

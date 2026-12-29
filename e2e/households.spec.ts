@@ -65,6 +65,7 @@ test('dos personas comparten un hogar y una tercera no ve nada', async ({ page, 
     'recipe_ingredients',
     'recipe_steps',
     'recipe_favorites',
+    'meal_plan_entries',
   ] as const) {
     const columns = table === 'household_invitations' ? 'id' : '*';
     const { data, error } = await api.from(table).select(columns);

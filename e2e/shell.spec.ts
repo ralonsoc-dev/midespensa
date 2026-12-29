@@ -5,6 +5,7 @@ import { collectErrors, expectAccessible } from './support/quality';
 const ROUTES = [
   'inicio',
   'menu',
+  'menu?vista=mes',
   'compra',
   'despensa',
   'despensa/productos/nuevo',

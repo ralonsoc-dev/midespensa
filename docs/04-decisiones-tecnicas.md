@@ -68,7 +68,7 @@ Las versiones se fijan con `package-lock.json`. TypeScript se actualiza solo cua
 
 ## DT-08 · Componentes propios con Tailwind y Angular CDK
 
-**Decisión:** CDK para diálogos, foco y arrastrar; el aspecto es propio. CDK aún no se ha instalado: los diálogos usan el elemento nativo y las listas se ordenan con botones, que también sirven con teclado.
+**Decisión:** CDK para diálogos, foco y arrastrar; el aspecto es propio. CDK aún no se ha instalado: los diálogos usan el elemento nativo, las listas se ordenan con botones y las comidas se arrastran con la función del navegador. En táctil y con teclado, se mueven desde su formulario.
 
 **Motivo:** permite una identidad visual propia sin reescribir la accesibilidad. **Descartado:** Angular Material, por el esfuerzo de adaptar su aspecto.
 
@@ -133,3 +133,9 @@ Wrangler crea ya los proyectos nuevos en Workers. Este se creó en Pages con `wr
 - [Angular 22 en InfoQ](https://infoq.com/news/2026/08/angular-v22-released) y [Ninja Squad](https://blog.ninja-squad.com/2026/06/03/what-is-new-angular-22.0)
 
 Lo relativo a Supabase, Cloudflare y Signal Forms procede de resúmenes de búsqueda. Se contrastará con la documentación oficial al empezar la fase que lo use.
+
+## DT-17 · Sin tabla de semanas
+
+**Decisión:** cada comida guarda su fecha y no hay tabla `meal_plans`, prevista en el modelo inicial.
+
+**Motivo:** esa tabla solo aportaba notas semanales, que ningún requisito pide, y obligaba a crear semanas al planificar, mover y copiar.

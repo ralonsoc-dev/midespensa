@@ -82,6 +82,18 @@ import { formatMinutes, totalMinutes } from '../domain/recipe';
           />
           <span i18n>Solo mis favoritas</span>
         </label>
+        @if (hasArchived()) {
+          <label class="flex min-h-11 items-center gap-3">
+            <input
+              #archivedBox
+              type="checkbox"
+              class="size-4 accent-primary"
+              [checked]="archived()"
+              (change)="archived.set(archivedBox.checked)"
+            />
+            <span i18n>Ver las archivadas</span>
+          </label>
+        }
       </div>
 
       <p class="sr-only" role="status" i18n>{{ visible().length }} recetas</p>
@@ -149,6 +161,10 @@ export class RecipesPage {
   protected readonly tag = signal('');
   protected readonly time = signal('');
   protected readonly onlyFavorites = signal(false);
+  protected readonly archived = signal(false);
+  protected readonly hasArchived = computed(
+    () => this.data.hasValue() && this.data.value().some((r) => r.archived),
+  );
   protected readonly availabilityOptions = [
     { value: '', label: $localize`Todas` },
     ...Object.entries(AVAILABILITY_LABELS).map(([value, label]) => ({ value, label })),
@@ -201,6 +217,7 @@ export class RecipesPage {
     const limit = this.time() ? Number(this.time()) : null;
     return (this.data.hasValue() ? this.data.value() : []).filter(
       (r) =>
+        r.archived === this.archived() &&
         matches(r.title, this.query()) &&
         (!this.availability() || r.status === this.availability()) &&
         (!this.tag() || r.tags.includes(this.tag())) &&

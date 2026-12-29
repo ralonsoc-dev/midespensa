@@ -1,0 +1,217 @@
+<app-page-header heading="Menú" i18n-heading>
+  @if (view() !== 'mes') {
+    <button appButton variant="secondary" type="button" (click)="askCopy()">
+      @if (view() === 'dia') {
+        <ng-container i18n>Copiar día</ng-container>
+      } @else {
+        <ng-container i18n>Copiar semana</ng-container>
+      }
+    </button>
+  }
+</app-page-header>
+
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <nav
+    class="flex rounded-xl border border-border bg-surface p-1"
+    aria-label="Vista"
+    i18n-aria-label
+  >
+    @for (option of views; track option.value) {
+      <a
+        class="grid min-h-11 place-items-center rounded-lg px-4"
+        [class]="option.value === view() ? 'bg-primary-soft font-semibold' : 'text-text-muted'"
+        [attr.aria-current]="option.value === view() ? 'true' : null"
+        [routerLink]="[]"
+        [queryParams]="{ vista: option.value, fecha: date() }"
+        >{{ option.label }}</a
+      >
+    }
+  </nav>
+  <nav class="flex items-center gap-2" aria-label="Fechas" i18n-aria-label>
+    <a
+      appButton
+      variant="secondary"
+      aria-label="Anterior"
+      i18n-aria-label
+      [routerLink]="[]"
+      [queryParams]="{ vista: view(), fecha: previous() }"
+    >
+      <svg lucideChevronLeft class="size-5"></svg>
+    </a>
+    <a
+      appButton
+      variant="secondary"
+      [routerLink]="[]"
+      [queryParams]="{ vista: view(), fecha: today() }"
+      i18n
+      >Hoy</a
+    >
+    <a
+      appButton
+      variant="secondary"
+      aria-label="Siguiente"
+      i18n-aria-label
+      [routerLink]="[]"
+      [queryParams]="{ vista: view(), fecha: next() }"
+    >
+      <svg lucideChevronRight class="size-5"></svg>
+    </a>
+  </nav>
+</div>
+
+<h2 class="mb-4 text-lg font-semibold first-letter:uppercase" aria-live="polite">{{ period() }}</h2>
+<app-alert class="mb-4" kind="success" [message]="saved()" />
+<app-alert class="mb-4" [message]="moving.error()" />
+
+@if (loadError(); as message) {
+  <app-error-state [message]="message" (retry)="retry()" />
+} @else if (!data.hasValue() || !options.hasValue()) {
+  <app-loading-state />
+} @else if (view() === 'dia') {
+  <app-day-plan
+    class="max-w-2xl"
+    [date]="date()"
+    [meals]="meals(date())"
+    (added)="add($event)"
+    (opened)="edit($event)"
+    (dropped)="drop($event)"
+  />
+} @else if (view() === 'semana') {
+  <div class="grid gap-x-2 gap-y-6 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+    @for (item of days(); track item) {
+      <section class="min-w-0" [attr.aria-labelledby]="'day-' + item">
+        <h3 class="mb-2" [id]="'day-' + item">
+          <a
+            class="block min-h-11 rounded-lg px-1 py-2.5 underline-offset-4 first-letter:uppercase hover:underline"
+            [class]="item === today() ? 'font-semibold text-primary' : 'font-medium'"
+            [attr.aria-current]="item === today() ? 'date' : null"
+            [routerLink]="[]"
+            [queryParams]="{ vista: 'dia', fecha: item }"
+            >{{ day(item) }}</a
+          >
+        </h3>
+        <app-day-plan
+          [date]="item"
+          [meals]="meals(item)"
+          (added)="add($event)"
+          (opened)="edit($event)"
+          (dropped)="drop($event)"
+        />
+      </section>
+    }
+  </div>
+} @else {
+  <div class="mb-1 grid grid-cols-7 text-center text-sm text-text-muted" aria-hidden="true">
+    @for (item of days().slice(0, 7); track item) {
+      <span>{{ day(item).slice(0, 3) }}</span>
+    }
+  </div>
+  <ol class="grid grid-cols-7 gap-1">
+    @for (item of days(); track item) {
+      <li class="min-w-0">
+        <a
+          class="flex h-full min-h-16 flex-col gap-1 rounded-lg border p-1.5 hover:border-primary lg:min-h-28"
+          [class]="
+            item.slice(0, 7) === date().slice(0, 7)
+              ? 'border-border bg-surface'
+              : 'border-transparent bg-surface-muted'
+          "
+          [attr.aria-current]="item === today() ? 'date' : null"
+          [routerLink]="[]"
+          [queryParams]="{ vista: 'dia', fecha: item }"
+        >
+          <span class="sr-only">{{ day(item) }}</span>
+          <span
+            aria-hidden="true"
+            class="grid size-7 place-items-center rounded-full text-sm"
+            [class]="item === today() ? 'bg-primary font-semibold text-on-primary' : ''"
+            >{{ +item.slice(8) }}</span
+          >
+          @if (active(item); as list) {
+            @if (list.length) {
+              <span class="text-center text-sm font-medium text-primary lg:hidden">
+                {{ list.length }}<span class="sr-only" i18n> comidas</span>
+              </span>
+              <span class="hidden flex-col gap-0.5 text-sm lg:flex">
+                @for (meal of list.slice(0, 3); track meal.id) {
+                  <span class="truncate">{{ meal.title }}</span>
+                }
+                @if (list.length > 3) {
+                  <span class="text-text-muted" i18n>y {{ list.length - 3 }} más</span>
+                }
+              </span>
+            }
+          }
+        </a>
+      </li>
+    }
+  </ol>
+}
+
+<app-dialog [heading]="dialogHeading()" (closed)="dialog.set(null)">
+  @if (dialog(); as current) {
+    @if (current.kind === 'copy') {
+      <app-copy-form
+        [from]="current.from"
+        [week]="current.week"
+        [busy]="action.busy()"
+        [error]="action.error()"
+        (submitted)="copy($event)"
+        (closed)="close()"
+      />
+    } @else {
+      @if (current.meal?.recipeId; as recipeId) {
+        <p class="mb-4">
+          <a
+            class="text-primary underline underline-offset-4"
+            [routerLink]="['/recetas', recipeId]"
+            i18n
+            >Ver la receta</a
+          >
+        </p>
+      }
+      @if (current.meal?.status === 'prepared') {
+        <p class="text-text-muted" i18n>Ya está preparada: no se puede mover ni cambiar.</p>
+        <button appButton class="mt-4" variant="secondary" type="button" (click)="close()" i18n>
+          Cerrar
+        </button>
+      } @else {
+        <app-meal-form
+          [initial]="current.initial"
+          [recipes]="options.value()?.recipes ?? []"
+          [busy]="action.busy()"
+          [error]="action.error()"
+          (submitted)="save($event)"
+          (closed)="close()"
+        />
+        @if (current.meal; as meal) {
+          <div class="mt-4 flex flex-wrap gap-3 border-t border-border pt-4">
+            <button
+              appButton
+              variant="secondary"
+              type="button"
+              [disabled]="action.busy()"
+              (click)="cancelMeal(meal)"
+            >
+              @if (meal.status === 'cancelled') {
+                <ng-container i18n>Volver a planificar</ng-container>
+              } @else {
+                <ng-container i18n>Cancelar comida</ng-container>
+              }
+            </button>
+            <button
+              appButton
+              variant="danger"
+              type="button"
+              [disabled]="action.busy()"
+              (click)="remove(meal)"
+              i18n
+            >
+              Quitar del menú
+            </button>
+          </div>
+        }
+      }
+    }
+  }
+</app-dialog>

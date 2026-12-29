@@ -16,7 +16,7 @@ erDiagram
   households ||--o{ storage_locations : "define"
   households ||--o{ products : "cataloga"
   households ||--o{ recipes : "guarda"
-  households ||--o{ meal_plans : "planifica"
+  households ||--o{ meal_plan_entries : "planifica"
   households ||--o{ shopping_lists : "comparte"
   households ||--o{ purchases : "realiza"
   households ||--o{ budgets : "fija"
@@ -31,7 +31,6 @@ erDiagram
   recipes ||--o{ recipe_steps : "se prepara con"
   recipes ||--o{ recipe_favorites : "es favorita"
   household_members ||--o{ recipe_favorites : "marca"
-  meal_plans ||--o{ meal_plan_entries : "contiene"
   recipes |o--o{ meal_plan_entries : "se cocina en"
   meal_plan_entries |o--o{ inventory_movements : "consume"
   shopping_lists ||--o{ shopping_list_items : "contiene"
@@ -127,14 +126,9 @@ erDiagram
     uuid recipe_id PK
     uuid user_id PK
   }
-  meal_plans {
-    uuid id PK
-    uuid household_id FK
-    date week_start
-  }
   meal_plan_entries {
     uuid id PK
-    uuid meal_plan_id FK
+    uuid household_id FK
     uuid recipe_id FK
     date entry_date
     text meal_type
@@ -198,7 +192,7 @@ erDiagram
 | `households` | `name`, `timezone`, `expiry_warning_days` | Nombre no vacío; días entre 0 y 60 |
 | `household_members` | `user_id`, `role` (`owner`, `member`) | PK `(household_id, user_id)`; al menos un propietario |
 | `household_invitations` | `token_hash`, `email` opcional, `expires_at`, `accepted_at`, `accepted_by`, `revoked_at`, `created_by` | `token_hash` único |
-| `user_food_preferences` | `user_id`, `kind` (`allergy`, `intolerance`, `diet`, `dislike`), `allergen_code`, `value`; `product_id` se añadirá con los avisos del calendario (fase 4), que es donde se usa | Exactamente uno de los que describen el contenido; se borra al salir del hogar |
+| `user_food_preferences` | `user_id`, `kind` (`allergy`, `intolerance`, `diet`, `dislike`), `allergen_code`, `value`; los avisos del calendario comparan `allergen_code` con los alérgenos de los productos | Exactamente uno de los que describen el contenido; se borra al salir del hogar |
 
 ### Catálogo e inventario
 
@@ -227,14 +221,13 @@ Un movimiento inverso conserva el tipo del original, con signo contrario. Así, 
 
 | Tabla | Campos propios | Restricciones |
 |---|---|---|
-| `recipes` | `title`, `description`, `photo_path`, `servings`, `prep_minutes`, `cook_minutes`, `tags`, `created_by` | `servings > 0`; tiempos ≥ 0; la foto está en la carpeta de la receta. `archived_at` se añadirá con el menú (fase 4) |
+| `recipes` | `title`, `description`, `photo_path`, `servings`, `prep_minutes`, `cook_minutes`, `tags`, `archived_at`, `created_by` | `servings > 0`; tiempos ≥ 0; la foto está en la carpeta de la receta; se archiva si está en el menú |
 | `recipe_ingredients` | `recipe_id`, `product_id`, `quantity`, `unit_code`, `is_optional`, `note`, `position` | Cantidad y unidad ambas nulas (al gusto) o ambas informadas y > 0; unidad convertible |
 | `recipe_steps` | `recipe_id`, `position`, `instruction`, `duration_minutes` | Posición única por receta |
 | `recipe_favorites` | `recipe_id`, `user_id` | PK compuesta |
-| `meal_plans` | `week_start`, `notes` | Único por hogar y semana; `week_start` es lunes |
-| `meal_plan_entries` | `meal_plan_id`, `entry_date`, `meal_type` (`breakfast`, `lunch`, `snack`, `dinner`), `recipe_id`, `title`, `servings`, `status` (`planned`, `prepared`, `cancelled`), `position`, `prepared_at`, `prepared_by` | Receta o título; `servings > 0`; fecha dentro de la semana; `prepared_at` informado solo si está preparada |
+| `meal_plan_entries` | `entry_date`, `meal_type` (`breakfast`, `lunch`, `snack`, `dinner`), `recipe_id`, `title`, `servings`, `status` (`planned`, `prepared`, `cancelled`), `prepared_at`, `prepared_by`, `created_by` | Receta o título, nunca ambos; `servings > 0`; `prepared_at` informado solo si está preparada; impide borrar su receta |
 
-Un `meal_plan` es la semana de un hogar. Se crea solo al añadir la primera comida y al mover una comida a otra semana.
+La semana no se guarda: se calcula a partir de la fecha (DT-17).
 
 ### Compra y economía
 
@@ -290,7 +283,7 @@ Las claves foráneas restantes también llevan índice.
 | `user_food_preferences` | Miembros del hogar | La propia persona |
 | `units` | Personas autenticadas | Nadie |
 | Categorías, ubicaciones y productos | Miembros | Miembros |
-| Recetas, ingredientes y pasos | Miembros | Solo por función; las recetas sí se borran directamente |
+| Recetas, ingredientes y pasos | Miembros | Solo por función; las recetas sí se borran y archivan directamente |
 | Menú, listas y líneas | Miembros | Miembros |
 | `recipe_favorites` | La propia persona | La propia persona |
 | Lotes, movimientos, compras y líneas de compra | Miembros | Solo por función |
