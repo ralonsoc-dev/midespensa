@@ -5,7 +5,7 @@
         Opciones
       </button>
       @if (!current.archived) {
-        <button appButton type="button" (click)="open({ kind: 'generate' })">
+        <button appButton variant="secondary" type="button" (click)="open({ kind: 'generate' })">
           {{ current.generated ? updateLabel : addLabel }}
         </button>
       }
@@ -31,6 +31,11 @@
       <p role="status" i18n>{{ checked() }} de {{ items().length }} en el carro</p>
     }
   </div>
+  @if (checked() && !list()?.archived) {
+    <button appButton class="mb-6 w-full sm:w-auto" type="button" (click)="purchase()" i18n>
+      Confirmar compra
+    </button>
+  }
   <app-alert class="mb-4" kind="success" [message]="saved()" />
   <app-alert class="mb-4" [message]="line.error()" />
 
@@ -99,7 +104,9 @@
       </section>
     } @empty {
       <p class="text-text-muted">
-        @if (list()?.generated) {
+        @if (bought().length) {
+          <ng-container i18n>No queda nada por comprar.</ng-container>
+        } @else if (list()?.generated) {
           <ng-container i18n
             >No falta nada para ese menú. Puedes añadir lo que quieras a mano.</ng-container
           >
@@ -109,6 +116,21 @@
       </p>
     }
   </div>
+  @if (bought().length) {
+    <details class="mt-6 rounded-2xl border border-border bg-surface px-5 py-3">
+      <summary class="flex min-h-11 cursor-pointer items-center font-medium" i18n>
+        Ya comprado ({{ bought().length }})
+      </summary>
+      <ul class="flex flex-col gap-2 py-2 text-text-muted">
+        @for (item of bought(); track item.id) {
+          <li class="flex flex-wrap justify-between gap-x-3">
+            <span>{{ item.name }}</span>
+            <span>{{ item.amount }}</span>
+          </li>
+        }
+      </ul>
+    </details>
+  }
 }
 
 <app-dialog [heading]="dialogHeading()" (closed)="dialog.set(null)">
@@ -119,7 +141,7 @@
         [product]="product(current.item.productId)"
         [busy]="action.busy()"
         [error]="action.error()"
-        (submitted)="saveItem(current.item.id, $event)"
+        (submitted)="saveItem(current.item, $event)"
         (removed)="removeItem(current.item.id)"
         (closed)="close()"
       />
@@ -151,9 +173,11 @@
         >
           {{ current.archived ? restoreLabel : archiveLabel }}
         </button>
-        <button appButton variant="danger" type="button" (click)="askDelete()" i18n>
-          Eliminar lista
-        </button>
+        @if (!bought().length) {
+          <button appButton variant="danger" type="button" (click)="askDelete()" i18n>
+            Eliminar lista
+          </button>
+        }
       </div>
     }
   }

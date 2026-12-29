@@ -26,6 +26,7 @@ import { PageHeader } from '@shared/ui/page-header';
 import { ProductPicker } from '@shared/ui/product-picker';
 import { ShoppingRepository } from '../data/shopping.repository';
 import {
+  ActualDetails,
   GenerateOptions,
   ItemDetails,
   ItemView,
@@ -114,10 +115,9 @@ export class ListPage {
   protected readonly list = computed(() => this.found()?.list);
   protected readonly heading = computed(() => this.list()?.name ?? $localize`Lista de la compra`);
   protected readonly items = computed(() =>
-    (this.found()?.items ?? []).map((item) => ({
-      ...item,
-      checked: this.pending().get(item.id) ?? item.checked,
-    })),
+    (this.found()?.items ?? [])
+      .filter((item) => !item.purchased)
+      .map((item) => ({ ...item, checked: this.pending().get(item.id) ?? item.checked })),
   );
   protected readonly checked = computed(() => this.items().filter((item) => item.checked).length);
   protected readonly products = computed(() =>
@@ -129,6 +129,14 @@ export class ListPage {
       this.products(),
       this.catalog.hasValue() ? this.catalog.value().categories : [],
     ),
+  );
+  /** Lo que ya entró en una compra. */
+  protected readonly bought = computed(() =>
+    groupItems(
+      (this.found()?.items ?? []).filter((item) => item.purchased),
+      this.products(),
+      [],
+    ).flatMap((group) => group.items),
   );
   protected readonly dialogHeading = computed(() => {
     const dialog = this.dialog();
@@ -224,8 +232,14 @@ export class ListPage {
     this.dialogRef().close();
   }
 
-  protected saveItem(id: string, details: ItemDetails): Promise<void> {
-    return this.finish($localize`Guardado.`, () => this.repository.updateItem(id, details));
+  /** Espera a que se guarden las últimas marcas: son las que entran en la compra. */
+  protected async purchase(): Promise<void> {
+    await this.queue;
+    if (this.checked()) await this.router.navigate(['/compra', this.id, 'confirmar']);
+  }
+
+  protected saveItem(item: ItemView, details: ItemDetails & ActualDetails): Promise<void> {
+    return this.finish($localize`Guardado.`, () => this.repository.updateItem(item, details));
   }
 
   protected removeItem(id: string): Promise<void> {

@@ -1,0 +1,102 @@
+<app-page-header heading="Confirmar compra" i18n-heading />
+
+@if (loadError(); as message) {
+  <app-error-state [message]="message" (retry)="data.reload()" />
+} @else if (!data.hasValue()) {
+  <app-loading-state />
+} @else if (!data.value().lines.length) {
+  <p class="text-text-muted" i18n>No hay nada marcado para comprar en esta lista.</p>
+  <a class="mt-4 inline-block text-primary underline underline-offset-4" [routerLink]="back" i18n
+    >Volver a la lista</a
+  >
+} @else {
+  <form class="flex max-w-3xl flex-col gap-6" novalidate (submit)="send($event)">
+    <app-card>
+      <div class="grid items-start gap-4 sm:grid-cols-3">
+        <app-text-field
+          [formField]="form.store"
+          label="Supermercado (opcional)"
+          i18n-label
+          [suggestions]="data.value().stores"
+        />
+        <app-text-field [formField]="form.date" type="date" label="Día de la compra" i18n-label />
+        <app-number-field
+          [formField]="form.total"
+          label="Total del tique, en euros"
+          i18n-label
+          [hint]="totalHint()"
+        />
+      </div>
+    </app-card>
+
+    <section aria-labelledby="lines-heading">
+      <h2 id="lines-heading" class="text-lg font-semibold" i18n>Lo que has comprado</h2>
+      <p class="mt-1 mb-4 text-text-muted" i18n>
+        Revisa las cantidades: es lo que entrará en tu despensa. Los precios son opcionales.
+      </p>
+      <ul class="flex flex-col gap-4">
+        @for (row of form.lines; track row; let index = $index) {
+          @if (data.value().lines[index]; as line) {
+            <li>
+              <app-card>
+                <fieldset>
+                  <legend class="mb-3 font-medium">{{ line.name }}</legend>
+                  @if (line.stocked) {
+                    <div class="grid items-start gap-4 sm:grid-cols-3">
+                      <app-number-field
+                        [formField]="row.quantity"
+                        label="Cantidad"
+                        i18n-label
+                        [hint]="neededHint(line)"
+                      />
+                      <app-select-field
+                        [formField]="row.unit"
+                        label="Unidad"
+                        i18n-label
+                        [options]="units(line)"
+                      />
+                      <app-number-field
+                        [formField]="row.price"
+                        label="Precio total, en euros"
+                        i18n-label
+                      />
+                      <app-select-field
+                        [formField]="row.locationId"
+                        label="Ubicación"
+                        i18n-label
+                        [options]="data.value().locations"
+                      />
+                      <app-text-field
+                        [formField]="row.expiresOn"
+                        type="date"
+                        label="Caducidad"
+                        i18n-label
+                        [hint]="line.estimated ? estimate : ''"
+                      />
+                    </div>
+                  } @else {
+                    <div class="grid items-start gap-4 sm:grid-cols-3">
+                      <app-number-field
+                        [formField]="row.price"
+                        label="Precio total, en euros"
+                        i18n-label
+                        hint="No entra en la despensa."
+                        i18n-hint
+                      />
+                    </div>
+                  }
+                </fieldset>
+              </app-card>
+            </li>
+          }
+        }
+      </ul>
+    </section>
+
+    <app-alert [message]="action.error()" />
+    <div class="flex flex-wrap justify-end gap-3">
+      <a appButton variant="secondary" [routerLink]="back" i18n>Volver a la lista</a>
+      <button appButton type="submit" [disabled]="action.busy()" i18n>Guardar compra</button>
+    </div>
+  </form>
+}

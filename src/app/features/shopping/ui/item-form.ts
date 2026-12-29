@@ -7,11 +7,11 @@ import { Button } from '@shared/ui/button';
 import { NumberField } from '@shared/ui/number-field';
 import { SelectField } from '@shared/ui/select-field';
 import { TextField } from '@shared/ui/text-field';
-import { ItemDetails, ItemView } from '../domain/shopping-list';
+import { ActualDetails, ItemDetails, ItemView } from '../domain/shopping-list';
 
 const FREE_UNITS: readonly UnitCode[] = ['unit', 'g', 'kg', 'ml', 'l'];
 
-/** Cambia una línea añadida a mano. Lo que sale del menú solo se puede quitar. */
+/** Cambia lo que hace falta, si se añadió a mano, y anota lo que se ha comprado (RF-605). */
 @Component({
   selector: 'app-item-form',
   imports: [Alert, Button, FormField, NumberField, SelectField, TextField],
@@ -31,6 +31,26 @@ const FREE_UNITS: readonly UnitCode[] = ['unit', 'g', 'kg', 'ml', 'l'];
           <app-select-field [formField]="form.unit" label="Unidad" i18n-label [options]="units()" />
         </div>
       }
+      <fieldset class="flex flex-col gap-4 rounded-xl border border-border p-4">
+        <legend class="px-1 font-medium" i18n>Al comprarlo, si quieres</legend>
+        <div class="grid items-start gap-4 sm:grid-cols-2">
+          <app-number-field
+            [formField]="form.actualQuantity"
+            label="Cantidad comprada"
+            i18n-label
+          />
+          <app-select-field
+            [formField]="form.actualUnit"
+            label="Unidad comprada"
+            i18n-label
+            [options]="units()"
+          />
+          <app-number-field [formField]="form.price" label="Precio total, en euros" i18n-label />
+          @if (product()?.tracksInventory) {
+            <app-text-field [formField]="form.expiresOn" type="date" label="Caducidad" i18n-label />
+          }
+        </div>
+      </fieldset>
       <app-alert [message]="error()" />
       <div class="flex flex-wrap justify-end gap-3">
         <button
@@ -46,9 +66,7 @@ const FREE_UNITS: readonly UnitCode[] = ['unit', 'g', 'kg', 'ml', 'l'];
         <button appButton variant="secondary" type="button" (click)="closed.emit()" i18n>
           Cerrar
         </button>
-        @if (!item().auto) {
-          <button appButton type="submit" [disabled]="busy()" i18n>Guardar</button>
-        }
+        <button appButton type="submit" [disabled]="busy()" i18n>Guardar</button>
       </div>
     </form>
   `,
@@ -58,7 +76,7 @@ export class ItemForm {
   readonly product = input.required<Product | null>();
   readonly busy = input(false);
   readonly error = input<string | null>(null);
-  readonly submitted = output<ItemDetails>();
+  readonly submitted = output<ItemDetails & ActualDetails>();
   readonly removed = output();
   readonly closed = output();
 
@@ -67,10 +85,17 @@ export class ItemForm {
     const codes = product ? convertibleUnits(product.displayUnit, product) : FREE_UNITS;
     return codes.map((code) => ({ value: code as string, label: UNITS[code].symbol }));
   });
+  private readonly defaultUnit = computed<UnitCode>(() => this.product()?.displayUnit ?? 'unit');
   protected readonly model = linkedSignal(() => ({
     description: this.item().description ?? '',
     quantity: this.item().quantity,
-    unit: (this.item().unit ?? this.product()?.displayUnit ?? 'unit') as string,
+    unit: (this.item().unit ?? this.defaultUnit()) as string,
+    actualQuantity: this.item().actualQuantity,
+    actualUnit: (this.item().actualUnit ??
+      (this.item().auto ? null : this.item().unit) ??
+      this.defaultUnit()) as string,
+    price: this.item().price,
+    expiresOn: this.item().expiresOn ?? '',
   }));
   protected readonly form = form(this.model, (path) => {
     validate(path.description, ({ value }) =>
@@ -79,25 +104,37 @@ export class ItemForm {
         : { kind: 'required', message: $localize`Escribe qué hay que comprar.` },
     );
     maxLength(path.description, 120, { message: $localize`Usa como mucho 120 caracteres.` });
-    validate(path.quantity, ({ value }) => {
-      const quantity = value();
-      return quantity === null || (quantity >= 0.001 && quantity <= 1_000_000)
+    for (const field of [path.quantity, path.actualQuantity]) {
+      validate(field, ({ value }) => {
+        const quantity = value();
+        return quantity === null || (quantity >= 0.001 && quantity <= 1_000_000)
+          ? undefined
+          : { kind: 'range', message: $localize`Revisa la cantidad.` };
+      });
+    }
+    validate(path.price, ({ value }) => {
+      const price = value() ?? 0;
+      return price >= 0 && price <= 1_000_000
         ? undefined
-        : { kind: 'range', message: $localize`Revisa la cantidad.` };
+        : { kind: 'range', message: $localize`Revisa el importe.` };
     });
   });
 
   protected async send(event: Event): Promise<void> {
     event.preventDefault();
-    if (this.item().auto) return;
     await submit(this.form, async () => {
-      const { description, quantity, unit } = this.model();
+      const { description, quantity, unit, actualQuantity, actualUnit, price, expiresOn } =
+        this.model();
       const { productId } = this.item();
       this.submitted.emit({
         productId,
         description: productId ? null : description,
         quantity,
         unit: unit as UnitCode,
+        actualQuantity,
+        actualUnit: actualUnit as UnitCode,
+        price,
+        expiresOn: expiresOn || null,
       });
     });
   }

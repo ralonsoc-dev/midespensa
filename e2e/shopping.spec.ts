@@ -88,7 +88,7 @@ test('RF-602 y RN-19: crear la lista desde el menú, completarla y actualizarla'
   await expect(page.getByRole('heading', { name: 'Sin categoría' })).toBeVisible();
   await page.getByRole('button', { name: 'Cambiar Leche' }).click();
   await dialog.getByLabel('Cantidad (si quieres)').fill('2');
-  await dialog.getByLabel('Unidad').selectOption({ label: 'l' });
+  await dialog.getByLabel('Unidad', { exact: true }).selectOption({ label: 'l' });
   await expectAccessible(page);
   await dialog.getByRole('button', { name: 'Guardar' }).click();
   await expect(row('Leche')).toContainText('2 l');
@@ -139,10 +139,7 @@ test('RF-602 y RN-19: crear la lista desde el menú, completarla y actualizarla'
   expect(errors).toEqual([]);
 });
 
-test('RF-604: lo que cambia otra persona aparece en menos de 2 segundos', async ({
-  page,
-  context,
-}) => {
+test('RF-604: lo que cambia otra persona aparece en menos de 2 segundos', async ({ page }) => {
   test.slow();
   const { ana, api, householdId } = await home();
   const listId = randomUUID();
@@ -171,15 +168,45 @@ test('RF-604: lo que cambia otra persona aparece en menos de 2 segundos', async 
   await expect(page.getByRole('checkbox', { name: 'Pan' })).toBeChecked(soon);
   await api.from('shopping_list_items').delete().eq('description', 'Huevos');
   await expect(page.getByRole('checkbox', { name: 'Huevos' })).toHaveCount(0, soon);
+});
 
-  // Sin conexión no se pierde lo que se veía, y una marca que no se guarda se deshace.
-  await context.setOffline(true);
-  await page.getByRole('checkbox', { name: 'Pan' }).click();
-  await expect(page.getByText(/No hay conexión con el servidor/)).toBeVisible();
-  await expect(page.getByRole('checkbox', { name: 'Pan' })).toBeChecked();
-  await api.from('shopping_list_items').insert(item('Café'));
-  await context.setOffline(false);
-  await expect(page.getByRole('checkbox', { name: 'Café' })).toBeVisible();
+test.describe('sin service worker', () => {
+  // El service worker envía las peticiones por su cuenta y la prueba no podría cortarlas.
+  test.use({ serviceWorkers: 'block' });
+
+  test('RF-604: sin conexión se conserva lo que se veía y al volver se actualiza', async ({
+    page,
+  }) => {
+    const { ana, api, householdId } = await home();
+    const listId = randomUUID();
+    await api
+      .from('shopping_lists')
+      .insert({ id: listId, household_id: householdId, name: 'Súper' });
+    const add = async (description: string) => {
+      const { error } = await api
+        .from('shopping_list_items')
+        .insert({ household_id: householdId, shopping_list_id: listId, description });
+      expect(error).toBeNull();
+    };
+    await add('Pan');
+    await signIn(page, ana);
+    await expect(page).toHaveURL(/\/inicio$/);
+    await page.goto(`/compra/${listId}`);
+    const bread = page.getByRole('checkbox', { name: 'Pan' });
+    await expect(bread).toBeVisible();
+
+    // Una marca que no se guarda se deshace.
+    await page.route('**/rest/v1/**', (route) => route.abort());
+    await bread.click();
+    await expect(page.getByText(/No hay conexión con el servidor/)).toBeVisible();
+    await expect(bread).not.toBeChecked();
+    await add('Café');
+    await expect(bread).toBeVisible();
+
+    await page.unroute('**/rest/v1/**');
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await expect(page.getByRole('checkbox', { name: 'Café' })).toBeVisible();
+  });
 });
 
 test('los avisos de un hogar no llegan a quien no pertenece a él', async () => {

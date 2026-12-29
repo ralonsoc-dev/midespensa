@@ -1,5 +1,6 @@
 import { Place, Product } from '@features/inventory';
 import { addDays, formatShortDay } from '@shared/domain/dates';
+import { formatMoney } from '@shared/domain/money';
 import { UnitCode, baseUnit, formatAmount, formatQuantity } from '@shared/domain/units';
 
 export interface GenerateOptions {
@@ -37,12 +38,23 @@ export interface ItemDetails {
   unit: UnitCode | null;
 }
 
-export interface ShoppingItem extends ItemDetails {
+/** RF-605: lo que se ha comprado de verdad, si se quiere anotar. */
+export interface ActualDetails {
+  actualQuantity: number | null;
+  actualUnit: UnitCode | null;
+  /** De la línea entera. */
+  price: number | null;
+  expiresOn: string | null;
+}
+
+export interface ShoppingItem extends ItemDetails, ActualDetails {
   id: string;
   /** Sale del menú: se recalcula al actualizar la lista (RN-19). */
   auto: boolean;
   origins: Origin[];
   checked: boolean;
+  /** Ya entró en una compra: no se cambia. */
+  purchased: boolean;
 }
 
 export interface ItemView extends ShoppingItem {
@@ -88,11 +100,24 @@ export function groupItems(
 }
 
 /** Lo automático se guarda en unidad base y se lee en la del producto: 1500 g son «1,5 kg». */
-function amount({ quantity, unit, auto }: ShoppingItem, product: Product | undefined): string {
+export function neededAmount(
+  { quantity, unit, auto }: Pick<ShoppingItem, 'quantity' | 'unit' | 'auto'>,
+  product: Product | undefined,
+): string {
   if (quantity === null || !unit) return '';
   return auto && product && baseUnit(product.displayUnit) === unit
     ? formatQuantity(quantity, product.displayUnit)
     : formatAmount(quantity, unit);
+}
+
+/** Lo anotado al comprar manda sobre lo que hacía falta. */
+function amount(item: ShoppingItem, product: Product | undefined): string {
+  const { actualQuantity, actualUnit, price } = item;
+  const quantity =
+    actualQuantity !== null && actualUnit
+      ? formatAmount(actualQuantity, actualUnit)
+      : neededAmount(item, product);
+  return [quantity, price === null ? '' : formatMoney(price)].filter(Boolean).join(' · ');
 }
 
 /** Una receta que se repite se nombra una vez, con todos sus días. */

@@ -168,6 +168,8 @@ sequenceDiagram
   A-->>P: Inventario actualizado
 ```
 
+Lo que se confirma tiene que seguir marcado y sin comprar; si otra persona lo ha cambiado, la función falla con `items_changed` y no guarda nada. Cuando no queda nada pendiente, la lista se archiva.
+
 Hay dos protecciones independientes: la clave evita efectos por reintentos, y una restricción única sobre la línea de la lista evita que dos personas la compren dos veces.
 
 ### Motor de necesidades

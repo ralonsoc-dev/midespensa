@@ -7,6 +7,7 @@ const ROUTES = [
   'menu',
   'menu?vista=mes',
   'compra',
+  'compra/compras',
   'despensa',
   'despensa/productos/nuevo',
   'despensa/historial',

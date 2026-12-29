@@ -42,6 +42,7 @@ import { ListForm } from '../ui/list-form';
   template: `
     <app-page-header heading="Lista de la compra" i18n-heading>
       <div class="flex flex-wrap gap-3">
+        <a appButton variant="secondary" routerLink="compras" i18n>Compras hechas</a>
         <button appButton variant="secondary" type="button" (click)="open('manual')" i18n>
           Lista en blanco
         </button>
